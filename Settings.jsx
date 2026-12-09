@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { money, validLogo } from "./model.js";
 
 export default function Settings({ studio }) {
@@ -11,13 +10,7 @@ export default function Settings({ studio }) {
     exportBackup,
     resetSettings,
   } = studio;
-  const [fields, setFields] = useState({
-    newFilName: "",
-    newFilPrice: "",
-    newPrinterName: "",
-    newPrinterWatts: "",
-    newPrinterWear: "",
-  });
+  const { newFields: fields, setNewFields: setFields } = studio;
   const newProps = (id) => ({
     value: fields[id],
     onChange: (event) =>

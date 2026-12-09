@@ -33,6 +33,13 @@ export default function useStudio() {
     }
   });
   const [draft, setDraft] = useState(initialDraft);
+  const [newFields, setNewFields] = useState({
+    newFilName: "",
+    newFilPrice: "",
+    newPrinterName: "",
+    newPrinterWatts: "",
+    newPrinterWear: "",
+  });
   const [selection, setSelection] = useState(() => ({
     filament: settings.filaments[0].id,
     printer: settings.printers[0].id,
@@ -393,6 +400,8 @@ export default function useStudio() {
   return {
     settings,
     setSettings,
+    newFields,
+    setNewFields,
     selectPreset,
     draft,
     result,
