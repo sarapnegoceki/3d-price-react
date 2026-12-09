@@ -1,0 +1,845 @@
+[
+  {
+    "name": "direct/0",
+    "draft": {
+      "grams": "45",
+      "hours": "03:30",
+      "waste": "0",
+      "quantity": "1",
+      "finishing": "0",
+      "laborMinutes": "0",
+      "packaging": "0",
+      "extra": "0",
+      "channel": "direct"
+    },
+    "settings": {},
+    "expected": {
+      "qty": 1,
+      "cost": 6.132499999999999,
+      "sale": 12.264999999999999,
+      "profit": 6.132499999999999,
+      "fees": 0,
+      "unit": 12.264999999999999,
+      "markup": 100
+    }
+  },
+  {
+    "name": "direct/1",
+    "draft": {
+      "grams": "0",
+      "hours": "00:00",
+      "waste": "0",
+      "quantity": "1",
+      "finishing": "0",
+      "laborMinutes": "0",
+      "packaging": "0",
+      "extra": "0",
+      "channel": "direct"
+    },
+    "settings": {},
+    "expected": {
+      "qty": 1,
+      "cost": 0,
+      "sale": 0,
+      "profit": 0,
+      "fees": 0,
+      "unit": 0,
+      "markup": 100
+    }
+  },
+  {
+    "name": "direct/2",
+    "draft": {
+      "grams": "2",
+      "hours": "00:15",
+      "waste": "0",
+      "quantity": "1",
+      "finishing": "0",
+      "laborMinutes": "0",
+      "packaging": "0",
+      "extra": "0",
+      "channel": "direct"
+    },
+    "settings": {},
+    "expected": {
+      "qty": 1,
+      "cost": 0.32875,
+      "sale": 0.6575,
+      "profit": 0.32875,
+      "fees": 0,
+      "unit": 0.6575,
+      "markup": 100
+    }
+  },
+  {
+    "name": "direct/3",
+    "draft": {
+      "grams": "75.5",
+      "hours": "02:30",
+      "waste": "10.5",
+      "quantity": "3",
+      "finishing": "4",
+      "laborMinutes": "12",
+      "packaging": "2.5",
+      "extra": "1",
+      "channel": "direct"
+    },
+    "settings": {},
+    "expected": {
+      "qty": 3,
+      "cost": 62.1825,
+      "sale": 124.365,
+      "profit": 62.1825,
+      "fees": 0,
+      "unit": 41.455,
+      "markup": 100
+    }
+  },
+  {
+    "name": "direct/4",
+    "draft": {
+      "grams": "1000",
+      "hours": "12:45",
+      "waste": "10.5",
+      "quantity": "2",
+      "finishing": "4",
+      "laborMinutes": "12",
+      "packaging": "2.5",
+      "extra": "1",
+      "channel": "direct"
+    },
+    "settings": {},
+    "expected": {
+      "qty": 2,
+      "cost": 220.0625,
+      "sale": 440.125,
+      "profit": 220.0625,
+      "fees": 0,
+      "unit": 220.0625,
+      "markup": 100
+    }
+  },
+  {
+    "name": "direct/5",
+    "draft": {
+      "grams": "0",
+      "hours": "00:00",
+      "waste": "10.5",
+      "quantity": "2",
+      "finishing": "4",
+      "laborMinutes": "12",
+      "packaging": "2.5",
+      "extra": "20",
+      "channel": "direct"
+    },
+    "settings": {},
+    "expected": {
+      "qty": 2,
+      "cost": 62.89,
+      "sale": 125.78,
+      "profit": 62.89,
+      "fees": 0,
+      "unit": 62.89,
+      "markup": 100
+    }
+  },
+  {
+    "name": "direct/6",
+    "draft": {
+      "grams": "0",
+      "hours": "00:00",
+      "waste": "10.5",
+      "quantity": "2",
+      "finishing": "4",
+      "laborMinutes": "12",
+      "packaging": "2.5",
+      "extra": "40",
+      "channel": "direct"
+    },
+    "settings": {},
+    "expected": {
+      "qty": 2,
+      "cost": 102.89,
+      "sale": 205.78,
+      "profit": 102.89,
+      "fees": 0,
+      "unit": 102.89,
+      "markup": 100
+    }
+  },
+  {
+    "name": "direct/7",
+    "draft": {
+      "grams": "0",
+      "hours": "00:00",
+      "waste": "10.5",
+      "quantity": "2",
+      "finishing": "4",
+      "laborMinutes": "12",
+      "packaging": "2.5",
+      "extra": "50",
+      "channel": "direct"
+    },
+    "settings": {},
+    "expected": {
+      "qty": 2,
+      "cost": 122.89,
+      "sale": 245.78,
+      "profit": 122.89,
+      "fees": 0,
+      "unit": 122.89,
+      "markup": 100
+    }
+  },
+  {
+    "name": "direct/8",
+    "draft": {
+      "grams": "0",
+      "hours": "00:00",
+      "waste": "10.5",
+      "quantity": "2",
+      "finishing": "4",
+      "laborMinutes": "12",
+      "packaging": "2.5",
+      "extra": "100",
+      "channel": "direct"
+    },
+    "settings": {},
+    "expected": {
+      "qty": 2,
+      "cost": 222.89,
+      "sale": 445.78,
+      "profit": 222.89,
+      "fees": 0,
+      "unit": 222.89,
+      "markup": 100
+    }
+  },
+  {
+    "name": "direct/9",
+    "draft": {
+      "grams": "15",
+      "hours": "00:00",
+      "waste": "10.5",
+      "quantity": "2.9",
+      "finishing": "4",
+      "laborMinutes": "12",
+      "packaging": "2.5",
+      "extra": "100",
+      "channel": "direct"
+    },
+    "settings": {},
+    "expected": {
+      "qty": 2,
+      "cost": 225.59,
+      "sale": 451.18,
+      "profit": 225.59,
+      "fees": 0,
+      "unit": 225.59,
+      "markup": 100
+    }
+  },
+  {
+    "name": "direct/10",
+    "draft": {
+      "grams": "120.5",
+      "hours": "01:05",
+      "waste": "3",
+      "quantity": "2.9",
+      "finishing": "4",
+      "laborMinutes": "20",
+      "packaging": "2.5",
+      "extra": "100",
+      "channel": "direct"
+    },
+    "settings": {
+      "markup": 45,
+      "electricity": 1.21,
+      "wear": 0.7,
+      "laborRate": 35,
+      "mlRate": 16,
+      "mlFixed": 6,
+      "shopeeExtra": 2,
+      "shopeeFixedExtra": 1,
+      "printers": [
+        {
+          "id": "a1mini",
+          "name": "Custom",
+          "watts": 180,
+          "wear": 1.25
+        }
+      ]
+    },
+    "expected": {
+      "qty": 2,
+      "cost": 261.74356666666665,
+      "sale": 379.52817166666665,
+      "profit": 117.784605,
+      "fees": 0,
+      "unit": 189.76408583333333,
+      "markup": 45
+    }
+  },
+  {
+    "name": "ml/0",
+    "draft": {
+      "grams": "120.5",
+      "hours": "01:05",
+      "waste": "3",
+      "quantity": "2.9",
+      "finishing": "4",
+      "laborMinutes": "20",
+      "packaging": "2.5",
+      "extra": "100",
+      "channel": "ml"
+    },
+    "settings": {},
+    "expected": {
+      "qty": 2,
+      "cost": 249.8525,
+      "sale": 567.8465909090909,
+      "profit": 249.85250000000002,
+      "fees": 68.14159090909091,
+      "unit": 283.92329545454544,
+      "markup": 100
+    }
+  },
+  {
+    "name": "ml/1",
+    "draft": {
+      "grams": "0",
+      "hours": "00:00",
+      "waste": "3",
+      "quantity": "2.9",
+      "finishing": "4",
+      "laborMinutes": "20",
+      "packaging": "2.5",
+      "extra": "100",
+      "channel": "ml"
+    },
+    "settings": {},
+    "expected": {
+      "qty": 2,
+      "cost": 226.87333333333333,
+      "sale": 515.6212121212121,
+      "profit": 226.87333333333333,
+      "fees": 61.874545454545455,
+      "unit": 257.81060606060606,
+      "markup": 100
+    }
+  },
+  {
+    "name": "ml/2",
+    "draft": {
+      "grams": "2",
+      "hours": "00:15",
+      "waste": "3",
+      "quantity": "2.9",
+      "finishing": "4",
+      "laborMinutes": "20",
+      "packaging": "2.5",
+      "extra": "100",
+      "channel": "ml"
+    },
+    "settings": {},
+    "expected": {
+      "qty": 2,
+      "cost": 227.53083333333333,
+      "sale": 517.1155303030303,
+      "profit": 227.53083333333325,
+      "fees": 62.05386363636363,
+      "unit": 258.5577651515151,
+      "markup": 100
+    }
+  },
+  {
+    "name": "ml/3",
+    "draft": {
+      "grams": "75.5",
+      "hours": "02:30",
+      "waste": "10.5",
+      "quantity": "3",
+      "finishing": "4",
+      "laborMinutes": "12",
+      "packaging": "2.5",
+      "extra": "1",
+      "channel": "ml"
+    },
+    "settings": {},
+    "expected": {
+      "qty": 3,
+      "cost": 62.1825,
+      "sale": 141.32386363636363,
+      "profit": 62.18249999999999,
+      "fees": 16.958863636363635,
+      "unit": 47.10795454545454,
+      "markup": 100
+    }
+  },
+  {
+    "name": "ml/4",
+    "draft": {
+      "grams": "1000",
+      "hours": "12:45",
+      "waste": "10.5",
+      "quantity": "2",
+      "finishing": "4",
+      "laborMinutes": "12",
+      "packaging": "2.5",
+      "extra": "1",
+      "channel": "ml"
+    },
+    "settings": {},
+    "expected": {
+      "qty": 2,
+      "cost": 220.0625,
+      "sale": 500.14204545454544,
+      "profit": 220.0625,
+      "fees": 60.01704545454545,
+      "unit": 250.07102272727272,
+      "markup": 100
+    }
+  },
+  {
+    "name": "ml/5",
+    "draft": {
+      "grams": "0",
+      "hours": "00:00",
+      "waste": "10.5",
+      "quantity": "2",
+      "finishing": "4",
+      "laborMinutes": "12",
+      "packaging": "2.5",
+      "extra": "20",
+      "channel": "ml"
+    },
+    "settings": {},
+    "expected": {
+      "qty": 2,
+      "cost": 62.89,
+      "sale": 142.9318181818182,
+      "profit": 62.89,
+      "fees": 17.151818181818182,
+      "unit": 71.4659090909091,
+      "markup": 100
+    }
+  },
+  {
+    "name": "ml/6",
+    "draft": {
+      "grams": "0",
+      "hours": "00:00",
+      "waste": "10.5",
+      "quantity": "2",
+      "finishing": "4",
+      "laborMinutes": "12",
+      "packaging": "2.5",
+      "extra": "40",
+      "channel": "ml"
+    },
+    "settings": {},
+    "expected": {
+      "qty": 2,
+      "cost": 102.89,
+      "sale": 233.8409090909091,
+      "profit": 102.88999999999999,
+      "fees": 28.06090909090909,
+      "unit": 116.92045454545455,
+      "markup": 100
+    }
+  },
+  {
+    "name": "ml/7",
+    "draft": {
+      "grams": "0",
+      "hours": "00:00",
+      "waste": "10.5",
+      "quantity": "2",
+      "finishing": "4",
+      "laborMinutes": "12",
+      "packaging": "2.5",
+      "extra": "50",
+      "channel": "ml"
+    },
+    "settings": {},
+    "expected": {
+      "qty": 2,
+      "cost": 122.89,
+      "sale": 279.29545454545456,
+      "profit": 122.89000000000003,
+      "fees": 33.515454545454546,
+      "unit": 139.64772727272728,
+      "markup": 100
+    }
+  },
+  {
+    "name": "ml/8",
+    "draft": {
+      "grams": "0",
+      "hours": "00:00",
+      "waste": "10.5",
+      "quantity": "2",
+      "finishing": "4",
+      "laborMinutes": "12",
+      "packaging": "2.5",
+      "extra": "100",
+      "channel": "ml"
+    },
+    "settings": {},
+    "expected": {
+      "qty": 2,
+      "cost": 222.89,
+      "sale": 506.5681818181818,
+      "profit": 222.89000000000001,
+      "fees": 60.78818181818181,
+      "unit": 253.2840909090909,
+      "markup": 100
+    }
+  },
+  {
+    "name": "ml/9",
+    "draft": {
+      "grams": "15",
+      "hours": "00:00",
+      "waste": "10.5",
+      "quantity": "2.9",
+      "finishing": "4",
+      "laborMinutes": "12",
+      "packaging": "2.5",
+      "extra": "100",
+      "channel": "ml"
+    },
+    "settings": {},
+    "expected": {
+      "qty": 2,
+      "cost": 225.59,
+      "sale": 512.7045454545455,
+      "profit": 225.59,
+      "fees": 61.52454545454546,
+      "unit": 256.35227272727275,
+      "markup": 100
+    }
+  },
+  {
+    "name": "ml/10",
+    "draft": {
+      "grams": "120.5",
+      "hours": "01:05",
+      "waste": "3",
+      "quantity": "2.9",
+      "finishing": "4",
+      "laborMinutes": "20",
+      "packaging": "2.5",
+      "extra": "100",
+      "channel": "ml"
+    },
+    "settings": {
+      "markup": 45,
+      "electricity": 1.21,
+      "wear": 0.7,
+      "laborRate": 35,
+      "mlRate": 16,
+      "mlFixed": 6,
+      "shopeeExtra": 2,
+      "shopeeFixedExtra": 1,
+      "printers": [
+        {
+          "id": "a1mini",
+          "name": "Custom",
+          "watts": 180,
+          "wear": 1.25
+        }
+      ]
+    },
+    "expected": {
+      "qty": 2,
+      "cost": 261.74356666666665,
+      "sale": 466.10496626984127,
+      "profit": 117.78460500000001,
+      "fees": 86.5767946031746,
+      "unit": 233.05248313492064,
+      "markup": 45
+    }
+  },
+  {
+    "name": "shopee/0",
+    "draft": {
+      "grams": "120.5",
+      "hours": "01:05",
+      "waste": "3",
+      "quantity": "2.9",
+      "finishing": "4",
+      "laborMinutes": "20",
+      "packaging": "2.5",
+      "extra": "100",
+      "channel": "shopee"
+    },
+    "settings": {},
+    "expected": {
+      "qty": 2,
+      "cost": 249.8525,
+      "sale": 641.517441860465,
+      "profit": 249.85249999999996,
+      "fees": 141.81244186046513,
+      "unit": 320.7587209302325,
+      "markup": 100
+    }
+  },
+  {
+    "name": "shopee/1",
+    "draft": {
+      "grams": "0",
+      "hours": "00:00",
+      "waste": "3",
+      "quantity": "2.9",
+      "finishing": "4",
+      "laborMinutes": "20",
+      "packaging": "2.5",
+      "extra": "100",
+      "channel": "shopee"
+    },
+    "settings": {},
+    "expected": {
+      "qty": 2,
+      "cost": 226.87333333333333,
+      "sale": 588.077519379845,
+      "profit": 226.8733333333333,
+      "fees": 134.3308527131783,
+      "unit": 294.0387596899225,
+      "markup": 100
+    }
+  },
+  {
+    "name": "shopee/2",
+    "draft": {
+      "grams": "2",
+      "hours": "00:15",
+      "waste": "3",
+      "quantity": "2.9",
+      "finishing": "4",
+      "laborMinutes": "20",
+      "packaging": "2.5",
+      "extra": "100",
+      "channel": "shopee"
+    },
+    "settings": {},
+    "expected": {
+      "qty": 2,
+      "cost": 227.53083333333333,
+      "sale": 589.6065891472869,
+      "profit": 227.5308333333333,
+      "fees": 134.5449224806202,
+      "unit": 294.8032945736434,
+      "markup": 100
+    }
+  },
+  {
+    "name": "shopee/3",
+    "draft": {
+      "grams": "75.5",
+      "hours": "02:30",
+      "waste": "10.5",
+      "quantity": "3",
+      "finishing": "4",
+      "laborMinutes": "12",
+      "packaging": "2.5",
+      "extra": "1",
+      "channel": "shopee"
+    },
+    "settings": {},
+    "expected": {
+      "qty": 3,
+      "cost": 62.1825,
+      "sale": 172.33125,
+      "profit": 62.182500000000005,
+      "fees": 47.96625,
+      "unit": 57.44375,
+      "markup": 100
+    }
+  },
+  {
+    "name": "shopee/4",
+    "draft": {
+      "grams": "1000",
+      "hours": "12:45",
+      "waste": "10.5",
+      "quantity": "2",
+      "finishing": "4",
+      "laborMinutes": "12",
+      "packaging": "2.5",
+      "extra": "1",
+      "channel": "shopee"
+    },
+    "settings": {},
+    "expected": {
+      "qty": 2,
+      "cost": 220.0625,
+      "sale": 572.2383720930233,
+      "profit": 220.0625,
+      "fees": 132.11337209302326,
+      "unit": 286.11918604651163,
+      "markup": 100
+    }
+  },
+  {
+    "name": "shopee/5",
+    "draft": {
+      "grams": "0",
+      "hours": "00:00",
+      "waste": "10.5",
+      "quantity": "2",
+      "finishing": "4",
+      "laborMinutes": "12",
+      "packaging": "2.5",
+      "extra": "20",
+      "channel": "shopee"
+    },
+    "settings": {},
+    "expected": {
+      "qty": 2,
+      "cost": 62.89,
+      "sale": 183.46511627906978,
+      "profit": 62.89,
+      "fees": 57.685116279069774,
+      "unit": 91.73255813953489,
+      "markup": 100
+    }
+  },
+  {
+    "name": "shopee/6",
+    "draft": {
+      "grams": "0",
+      "hours": "00:00",
+      "waste": "10.5",
+      "quantity": "2",
+      "finishing": "4",
+      "laborMinutes": "12",
+      "packaging": "2.5",
+      "extra": "40",
+      "channel": "shopee"
+    },
+    "settings": {},
+    "expected": {
+      "qty": 2,
+      "cost": 102.89,
+      "sale": 285.7906976744186,
+      "profit": 102.89,
+      "fees": 80.01069767441861,
+      "unit": 142.8953488372093,
+      "markup": 100
+    }
+  },
+  {
+    "name": "shopee/7",
+    "draft": {
+      "grams": "0",
+      "hours": "00:00",
+      "waste": "10.5",
+      "quantity": "2",
+      "finishing": "4",
+      "laborMinutes": "12",
+      "packaging": "2.5",
+      "extra": "50",
+      "channel": "shopee"
+    },
+    "settings": {},
+    "expected": {
+      "qty": 2,
+      "cost": 122.89,
+      "sale": 332.30232558139534,
+      "profit": 122.89,
+      "fees": 86.52232558139535,
+      "unit": 166.15116279069767,
+      "markup": 100
+    }
+  },
+  {
+    "name": "shopee/8",
+    "draft": {
+      "grams": "0",
+      "hours": "00:00",
+      "waste": "10.5",
+      "quantity": "2",
+      "finishing": "4",
+      "laborMinutes": "12",
+      "packaging": "2.5",
+      "extra": "100",
+      "channel": "shopee"
+    },
+    "settings": {},
+    "expected": {
+      "qty": 2,
+      "cost": 222.89,
+      "sale": 578.813953488372,
+      "profit": 222.88999999999993,
+      "fees": 133.0339534883721,
+      "unit": 289.406976744186,
+      "markup": 100
+    }
+  },
+  {
+    "name": "shopee/9",
+    "draft": {
+      "grams": "15",
+      "hours": "00:00",
+      "waste": "10.5",
+      "quantity": "2.9",
+      "finishing": "4",
+      "laborMinutes": "12",
+      "packaging": "2.5",
+      "extra": "100",
+      "channel": "shopee"
+    },
+    "settings": {},
+    "expected": {
+      "qty": 2,
+      "cost": 225.59,
+      "sale": 585.0930232558139,
+      "profit": 225.58999999999995,
+      "fees": 133.91302325581395,
+      "unit": 292.54651162790697,
+      "markup": 100
+    }
+  },
+  {
+    "name": "shopee/10",
+    "draft": {
+      "grams": "120.5",
+      "hours": "01:05",
+      "waste": "3",
+      "quantity": "2.9",
+      "finishing": "4",
+      "laborMinutes": "20",
+      "packaging": "2.5",
+      "extra": "100",
+      "channel": "shopee"
+    },
+    "settings": {
+      "markup": 45,
+      "electricity": 1.21,
+      "wear": 0.7,
+      "laborRate": 35,
+      "mlRate": 16,
+      "mlFixed": 6,
+      "shopeeExtra": 2,
+      "shopeeFixedExtra": 1,
+      "printers": [
+        {
+          "id": "a1mini",
+          "name": "Custom",
+          "watts": 180,
+          "wear": 1.25
+        }
+      ]
+    },
+    "expected": {
+      "qty": 2,
+      "cost": 261.74356666666665,
+      "sale": 516.1049662698413,
+      "profit": 117.784605,
+      "fees": 136.57679460317462,
+      "unit": 258.05248313492064,
+      "markup": 45
+    }
+  }
+]
