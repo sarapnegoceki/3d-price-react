@@ -1,0 +1,70 @@
+@use "tokens";
+
+@layer components {
+  .settings-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: tokens.$spacing * 5;
+  }
+  .span-all {
+    grid-column: 1/-1;
+  }
+  .preset-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin: -9px 0 22px;
+  }
+  .preset {
+    background: #0b1423;
+    border: 1px solid #293951;
+    border-radius: 9px;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 12px;
+    span {
+      color: #86a1c3;
+    }
+    .preset-actions {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    div:first-child {
+      min-width: 0;
+    }
+    b {
+      overflow-wrap: anywhere;
+    }
+  }
+  .settings-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: tokens.$spacing * 2.5;
+    margin-top: 22px;
+    .outline,
+    .import-btn {
+      margin: 0;
+    }
+  }
+  .logo-preview {
+    margin-top: 12px;
+    min-height: 55px;
+    display: flex;
+    align-items: center;
+    color: #a99586;
+    font-size: 12px;
+    img {
+      max-height: 95px;
+      max-width: 230px;
+      object-fit: contain;
+      background: white;
+      border-radius: 9px;
+      padding: 8px;
+    }
+  }
+}

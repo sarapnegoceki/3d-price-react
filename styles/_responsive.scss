@@ -1,0 +1,143 @@
+@use "tokens";
+@use "mixins";
+
+@layer components {
+  @include mixins.down(tokens.$tablet) {
+    .sidebar {
+      width: 205px;
+    }
+    .main {
+      padding: 0 22px;
+    }
+    .work-grid {
+      grid-template-columns: 1fr;
+    }
+    .right-stack {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: start;
+    }
+    .result {
+      height: 100%;
+    }
+  }
+  @include mixins.down(tokens.$mobile) {
+    .sidebar {
+      height: auto;
+      width: 100%;
+      position: fixed;
+      bottom: 0;
+      top: auto;
+      z-index: 5;
+      padding: 7px 10px;
+      flex-direction: row;
+      justify-content: space-around;
+      background: #0b1425;
+      border-top: 1px solid #29405d;
+      border-right: 0;
+    }
+    .sidebar .brand,
+    .sidebar .aside-label,
+    .sidebar .aside-bottom {
+      display: none;
+    }
+    .nav {
+      flex: 1;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 18px;
+      padding: 5px;
+      border: 0;
+      justify-content: center;
+    }
+    .nav span:not(.count) {
+      font-size: 10px;
+    }
+    .count {
+      display: none;
+    }
+    .main {
+      padding: 0 16px;
+    }
+    .top {
+      height: 60px;
+    }
+    .top-side {
+      font-size: 0;
+      gap: 0;
+    }
+    .page-heading {
+      padding: 34px 0 23px;
+    }
+    .heading-decoration {
+      display: none;
+    }
+    .metric {
+      padding: 15px;
+    }
+    .metric:last-child {
+      grid-column: 1/-1;
+    }
+    .metric b {
+      font-size: 15px;
+    }
+    .metric span {
+      font-size: 11px;
+    }
+    .right-stack {
+      display: flex;
+    }
+    .settings-grid {
+      grid-template-columns: 1fr;
+    }
+    .span-all {
+      grid-column: auto;
+    }
+    .panel {
+      padding: 18px;
+    }
+    .settings-bottom {
+      align-items: stretch;
+    }
+    .history-item {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .history-actions {
+      justify-content: space-between;
+    }
+    .mobile-brand-logo {
+      display: block;
+      width: 125px;
+      max-height: 38px;
+      object-fit: contain;
+    }
+    .top-tag .signal,
+    .top-tag .studio-title {
+      display: none;
+    }
+  }
+  @include mixins.down(tokens.$compact) {
+    .form-grid {
+      grid-template-columns: 1fr;
+    }
+    .full {
+      grid-column: auto;
+    }
+    .tag {
+      display: none;
+    }
+    .big-price {
+      font-size: 38px;
+    }
+  }
+  @include mixins.down(tokens.$small) {
+    .quote-item {
+      flex-wrap: wrap;
+    }
+    .quote-item .item-actions {
+      width: 100%;
+      justify-content: flex-end;
+    }
+  }
+}

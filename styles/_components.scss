@@ -1,0 +1,195 @@
+@use "tokens";
+
+@layer components {
+  .metric,
+  .panel {
+    background: #101a2b;
+    border: 1px solid #243249;
+    border-radius: 15px;
+  }
+  .panel {
+    padding: 24px;
+  }
+  .panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 25px;
+    > div {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    strong {
+      font-size: 15px;
+    }
+  }
+  .icon-box {
+    background: #4b2d1a;
+    color: #ffa366;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 800;
+  }
+  .tag {
+    color: #e7a574;
+    background: #3f281c;
+    border: 1px solid #65402c;
+    padding: 6px 9px;
+    border-radius: 6px;
+    font-size: 9px;
+    font-weight: 850;
+    letter-spacing: 1px;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: tokens.$spacing * 4;
+    row-gap: tokens.$spacing * 5;
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 12px;
+      font-weight: 680;
+      color: #bdcce1;
+      min-width: 0;
+    }
+    label small {
+      font-weight: 400;
+      color: #778ba9;
+    }
+  }
+  .full {
+    grid-column: 1/-1;
+  }
+  input,
+  select,
+  textarea {
+    width: 100%;
+    border: 1px solid tokens.$field-border;
+    border-radius: 9px;
+    background: tokens.$field-background;
+    color: tokens.$field-text;
+    padding: 12px 13px;
+    font-size: 13px;
+  }
+  input,
+  select {
+    outline: none;
+    min-height: 43px;
+
+    &:focus {
+      border-color: tokens.$accent;
+      box-shadow: 0 0 0 3px #f4772021;
+    }
+  }
+  input::placeholder {
+    color: #60718a;
+  }
+  .with-unit {
+    position: relative;
+    input {
+      padding-right: 47px;
+    }
+    span {
+      position: absolute;
+      right: 13px;
+      top: 13px;
+      color: #7185a5;
+      font-size: 12px;
+    }
+  }
+  .helper {
+    font-size: 12px;
+    color: #8798b3;
+    line-height: 1.7;
+    margin: -9px 0 20px;
+  }
+  .primary,
+  .secondary,
+  .outline,
+  .danger,
+  .import-btn {
+    border-radius: 9px;
+    padding: 13px 17px;
+    font-weight: 750;
+    font-size: 12px;
+  }
+  .primary {
+    border: 0;
+    color: white;
+    background: tokens.$accent;
+    &:hover {
+      background: #db6210;
+    }
+  }
+  .secondary {
+    color: #c8e2ff;
+    border: 1px solid #985b32;
+    background: #4f2916;
+  }
+  .preset button,
+  .small-btn {
+    border: 1px solid #3d5069;
+    color: #94b4d9;
+    background: #18283e;
+    padding: 7px 10px;
+    border-radius: 7px;
+    font-size: 11px;
+  }
+  .outline,
+  .import-btn {
+    color: #ffbc83;
+    border: 1px solid #80502a;
+    background: #2a1e17;
+    display: inline-block;
+    margin-top: 17px;
+  }
+  .danger {
+    border: 1px solid #6b3845;
+    background: #2d1c2a;
+    color: #ff9da7;
+  }
+  .text-btn {
+    background: transparent;
+    border: 0;
+    color: #ffab69;
+    font-size: 12px;
+  }
+  .toast {
+    position: fixed;
+    bottom: 23px;
+    right: 23px;
+    background: #392416;
+    color: #d7f1ff;
+    border: 1px solid #a05b2b;
+    border-radius: 10px;
+    padding: 13px 20px;
+    font-size: 12px;
+    box-shadow: 0 12px 40px #0008;
+    opacity: 0;
+    transform: translateY(15px);
+    pointer-events: none;
+    transition: 0.25s;
+    &.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .pdf-btn {
+    background: #f48b3f;
+  }
+
+  textarea {
+    min-height: 85px;
+    resize: vertical;
+    &:focus {
+      outline: none;
+      border-color: tokens.$accent;
+    }
+  }
+}

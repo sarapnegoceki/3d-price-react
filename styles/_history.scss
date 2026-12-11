@@ -1,0 +1,45 @@
+@use "tokens";
+
+@layer components {
+  .history-list {
+    display: flex;
+    flex-direction: column;
+    gap: tokens.$spacing * 3;
+  }
+  .history-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    background: tokens.$field-background;
+    border: 1px solid #2b3b54;
+    border-radius: 11px;
+    padding: 16px;
+    b {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 5px;
+    }
+    span {
+      font-size: 11px;
+      color: #8095b4;
+    }
+  }
+  .history-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .history-price {
+    font-size: 17px;
+    font-weight: 800;
+    color: #ffab69;
+  }
+  .empty {
+    padding: 65px 20px;
+    color: #8da0bb;
+    text-align: center;
+    font-size: 13px;
+  }
+}

@@ -1,8 +1,8 @@
-# 3D Price — React + Tailwind CSS
+# 3D Price — React + Sass + Tailwind CSS
 
 **[Acessar o 3D Price React](https://sarapnegoceki.github.io/3d-price-react/)** · [Versão original v5.1](https://github.com/sarapnegoceki/3d-price/releases/tag/v5.1)
 
-Migração da calculadora de impressão 3D para React, Vite e Tailwind CSS. Preserva a logo, o visual responsivo, os cálculos e os recursos locais da v5.1. O repositório original `3d-price` permanece independente.
+Migração da calculadora de impressão 3D para React, Vite, Sass e Tailwind CSS. Preserva a logo, o visual responsivo, os cálculos e os recursos locais da v5.1. O repositório original `3d-price` permanece independente.
 
 ## Executar
 
@@ -22,6 +22,18 @@ npm run preview
 ```
 
 `npm run build` gera o site estático em `dist/`. O Tailwind é compilado pelo plugin do Vite; não depende de CDN nem executa um gerador de CSS no navegador. Histórico, configurações e o documento para impressão são carregados sob demanda. Isso organiza o carregamento; React também adiciona seu próprio runtime, portanto a migração não implica menor JavaScript que a versão original em HTML/JS.
+
+## Estilos
+
+Os estilos próprios usam Sass na sintaxe SCSS. O Vite compila os módulos com `sass-embedded` e minifica o CSS de produção com Lightning CSS. Não é necessário executar um compilador separado: `npm run dev` acompanha as alterações e `npm run build` gera o CSS final.
+
+- `styles.scss` carrega os módulos com `@use`, uma única vez.
+- `styles/_tokens.scss` centraliza cores e espaçamentos; as variáveis Sass são resolvidas na compilação.
+- `styles/_mixins.scss` e `styles/_responsive.scss` reúnem os breakpoints e as adaptações de tela.
+- Os demais módulos separam estilos básicos, estrutura, componentes compartilhados, calculadora, configurações, histórico e acessibilidade.
+- `styles/tailwind.css` mantém o tema e os utilitários Tailwind em uma entrada independente, importada antes do SCSS em `main.jsx`. A ordem das camadas continua `theme, base, components, utilities`.
+
+O Tailwind v4 [não foi projetado para ser processado com Sass](https://tailwindcss.com/docs/compatibility#sass-less-and-stylus). Por isso, os módulos SCSS usam declarações próprias, sem `@apply` ou imports do Tailwind. Para alterar o visual, edite os arquivos fonte; `dist/` é gerado automaticamente. Sass organiza a manutenção, enquanto a remoção de regras redundantes e a minificação reduzem o CSS enviado ao navegador.
 
 ## Recursos preservados
 
@@ -52,10 +64,11 @@ Importações inválidas são rejeitadas antes de substituir os dados. Taxas adi
 | `useStudio.js`                          | Estado React, persistência e ações do usuário                |
 | `model.js`                              | Cálculos e validação de backup, sem dependência da interface |
 | `documents.js`                          | Documento para impressão/PDF, carregado sob demanda          |
-| `styles.css`                            | Identidade visual e utilitários Tailwind compilados          |
+| `styles.scss`, `styles/_*.scss`         | Identidade visual modular em Sass                            |
+| `styles/tailwind.css`                   | Tema e utilitários Tailwind compilados separadamente         |
 | `model.test.js`, `legacy-fixtures.json` | Regressão e compatibilidade com a v5.1                       |
 
-Os módulos ficam na raiz deste projeto pequeno; os arquivos de build e as dependências não entram no Git.
+Os módulos React ficam na raiz deste projeto pequeno, e os módulos Sass em `styles/`; os arquivos de build e as dependências não entram no Git.
 
 ## Validação e publicação
 

@@ -1,7 +1,7 @@
 import { lazy, Suspense } from "react";
 import Calculator from "./Calculator.jsx";
 import useStudio from "./useStudio.js";
-import logo from "./logo-3d-price.png";
+import logo from "./logo-3d-price-white.png";
 
 const Settings = lazy(() => import("./Settings.jsx"));
 const History = lazy(() => import("./History.jsx"));
