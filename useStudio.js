@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  STORAGE_KEY,
   calculate,
   csvFor,
   defaults,
@@ -10,7 +9,6 @@ import {
   inputFields,
   money,
   positive,
-  readSettings,
   validDuration,
   validateBackup,
 } from "./model.js";
@@ -24,14 +22,8 @@ export function download(data, name, type) {
   setTimeout(() => URL.revokeObjectURL(url), 3000);
 }
 
-export default function useStudio() {
-  const [settings, setSettings] = useState(() => {
-    try {
-      return readSettings(window.localStorage);
-    } catch {
-      return defaults();
-    }
-  });
+export default function useStudio(workspace) {
+  const { settings, setSettings } = workspace;
   const [draft, setDraft] = useState(initialDraft);
   const [newFields, setNewFields] = useState({
     newFilName: "",
@@ -52,37 +44,12 @@ export default function useStudio() {
   const toastTimer = useRef();
   const nameRef = useRef();
   const hoursRef = useRef();
-  const lastSaved = useRef(JSON.stringify(settings));
   const notify = useCallback((message) => {
     clearTimeout(toastTimer.current);
     setToast(message);
     toastTimer.current = setTimeout(() => setToast(""), 3200);
   }, []);
   useEffect(() => () => clearTimeout(toastTimer.current), []);
-  useEffect(() => {
-    const serialized = JSON.stringify(settings);
-    if (serialized === lastSaved.current) return;
-    try {
-      window.localStorage.setItem(STORAGE_KEY, serialized);
-      lastSaved.current = serialized;
-    } catch {
-      notify("Não foi possível salvar: armazenamento indisponível.");
-    }
-  }, [settings, notify]);
-  useEffect(() => {
-    function onStorage(event) {
-      if (event.key !== STORAGE_KEY || !event.newValue) return;
-      try {
-        const data = validateBackup(JSON.parse(event.newValue));
-        lastSaved.current = JSON.stringify(data);
-        setSettings(data);
-      } catch {
-        /* A malformed change in another tab must not overwrite this session. */
-      }
-    }
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
-  }, []);
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [page]);
@@ -268,7 +235,11 @@ export default function useStudio() {
       quotes: [quote, ...previous.quotes.filter((q) => q.id !== id)],
     }));
     setCurrentQuoteId(id);
-    notify("Orçamento salvo neste navegador!");
+    notify(
+      workspace.ownerId
+        ? "Orçamento adicionado. Salvando na sua conta…"
+        : "Orçamento salvo neste navegador!",
+    );
   }
   function openQuote(quote, duplicate = false) {
     setQuoteItems((quote.items || []).map((item) => ({ ...item })));
@@ -398,6 +369,7 @@ export default function useStudio() {
     setSelection((previous) => ({ ...previous, [kind]: id }));
   }
   return {
+    workspace,
     settings,
     setSettings,
     newFields,

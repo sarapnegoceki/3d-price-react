@@ -158,7 +158,8 @@ export default function Settings({ studio }) {
             Configurações <em>fixas.</em>
           </h1>
           <p className="subtitle">
-            Defina uma vez. Use em todos os próximos cálculos neste navegador.
+            Defina uma vez. Use em todos os próximos cálculos{" "}
+            {studio.workspace.ownerId ? "na sua conta" : "neste navegador"}.
           </p>
         </div>
       </div>
@@ -363,7 +364,7 @@ export default function Settings({ studio }) {
               />
             </label>
             <label>
-              WhatsApp comercial (opcional, salvo localmente)
+              WhatsApp comercial (opcional)
               <input
                 id="companyPhone"
                 maxLength="50"
@@ -372,7 +373,7 @@ export default function Settings({ studio }) {
               />
             </label>
             <label>
-              Contato ou Instagram (opcional, salvo localmente)
+              Contato ou Instagram (opcional)
               <input
                 id="companyContact"
                 maxLength="100"
@@ -418,8 +419,10 @@ export default function Settings({ studio }) {
             Remover logo
           </button>
           <p className="helper" style={{ marginTop: 15 }}>
-            Nome da empresa e logo serão exibidos no PDF. Salvos apenas neste
-            navegador.
+            Nome da empresa e logo serão exibidos no PDF.{" "}
+            {studio.workspace.ownerId
+              ? "Salvos na sua conta no servidor local."
+              : "Salvos apenas neste navegador."}
           </p>
         </div>
         <div className="panel span-all">

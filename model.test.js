@@ -161,13 +161,27 @@ test("CSV keeps quoted text and embedded separators intact", () => {
 });
 test("print preview escapes client and item text and does not accept a non-image logo", () => {
   let output;
+  let printClick;
+  let printed = false;
   const popup = {
+    print() {
+      printed = true;
+    },
     document: {
       open() {},
       write(html) {
         output = html;
       },
       close() {},
+      getElementById(id) {
+        assert.equal(id, "printQuote");
+        return {
+          addEventListener(event, listener) {
+            assert.equal(event, "click");
+            printClick = listener;
+          },
+        };
+      },
     },
   };
   renderPrintQuote(popup, {
@@ -186,4 +200,7 @@ test("print preview escapes client and item text and does not accept a non-image
   assert.ok(output.includes("&lt;script&gt;item&lt;/script&gt;"));
   assert.equal(output.includes("<script>"), false);
   assert.equal(output.includes('src="javascript:'), false);
+  assert.equal(output.includes("onclick="), false);
+  printClick();
+  assert.equal(printed, true);
 });

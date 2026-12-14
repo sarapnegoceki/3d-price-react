@@ -11,8 +11,8 @@ export default function History({ studio }) {
             Orçamentos <em>salvos.</em>
           </h1>
           <p className="subtitle">
-            Consulte, recupere e duplique orçamentos anteriores neste
-            dispositivo.
+            Consulte, recupere e duplique orçamentos anteriores{" "}
+            {studio.workspace.ownerId ? "da sua conta" : "neste dispositivo"}.
           </p>
         </div>
       </div>

@@ -29,7 +29,7 @@ export default function Calculator({ studio }) {
         </div>
         <div className="heading-decoration">✳</div>
       </div>
-      <div className="metrics grid grid-cols-3 gap-[15px] mb-5 max-[750px]:grid-cols-2 max-[750px]:gap-[9px]">
+      <div className="metrics grid grid-cols-3 gap-3.75 mb-5 max-[750px]:grid-cols-2 max-[750px]:gap-2.25">
         <div className="metric">
           <small>FILAMENTO ATIVO</small>
           <b id="activeFilament">{result.fil.name}</b>

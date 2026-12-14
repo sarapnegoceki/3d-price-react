@@ -10,10 +10,13 @@ Requer Node.js 24 LTS e npm.
 
 ```sh
 npm ci
+cp .env.example .env
 npm run dev
 ```
 
-Abra o endereço exibido pelo Vite, incluindo `/3d-price-react/`.
+Abra `http://localhost:5173/3d-price-react/`. O comando inicia o backend Node.js na porta 3001 e o Vite na 5173. Use o hostname `localhost` também no Google Cloud. Sem as credenciais, a calculadora funciona e o login permanece desativado.
+
+O Vite usa a porta de `APP_URL`. Se outro projeto ocupar a 5173, altere o `.env`, por exemplo para `APP_URL=http://localhost:5174/3d-price-react/`, e cadastre também `http://localhost:5174/api/auth/google/callback` nos URIs de redirecionamento do cliente Google. Reinicie os servidores após alterar o `.env`.
 
 ```sh
 npm test
@@ -22,6 +25,83 @@ npm run preview
 ```
 
 `npm run build` gera o site estático em `dist/`. O Tailwind é compilado pelo plugin do Vite; não depende de CDN nem executa um gerador de CSS no navegador. Histórico, configurações e o documento para impressão são carregados sob demanda. Isso organiza o carregamento; React também adiciona seu próprio runtime, portanto a migração não implica menor JavaScript que a versão original em HTML/JS.
+
+## Login com Google
+
+O fluxo usa OAuth 2.0/OpenID Connect no backend, com PKCE, `state`, `nonce` e validação do ID token pela biblioteca oficial do Google. O navegador recebe apenas um cookie de sessão `HttpOnly`, com `SameSite=Lax` e `Secure` em produção. Os tokens do Google não são enviados ao frontend nem persistidos. A saída da conta invalida a sessão no servidor e exige um token CSRF e a origem correta.
+
+Para habilitar o login local:
+
+1. Abra o [Google Cloud Console](https://console.cloud.google.com/) e crie ou selecione um projeto.
+2. Em **Google Auth Platform → Branding**, configure o nome `3D Price` e os e-mails de suporte. Em **Audience**, selecione o público apropriado e adicione sua conta como usuário de teste enquanto o aplicativo estiver em teste.
+3. Em **Clients**, crie um cliente OAuth do tipo **Web application / Aplicativo da Web**. Cadastre exatamente este **URI de redirecionamento autorizado**: `http://localhost:5173/api/auth/google/callback`. O login usa apenas os escopos `openid`, `email` e `profile`.
+4. Copie `.env.example` para `.env`, se ainda não tiver feito isso, e preencha `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET`. Gere um segredo de sessão com o comando abaixo e coloque o resultado em `SESSION_SECRET`:
+
+   ```sh
+   node -e "console.log(require('node:crypto').randomBytes(48).toString('base64url'))"
+   ```
+
+5. Reinicie `npm run dev`, abra `http://localhost:5173/3d-price-react/` e clique em **Entrar com Google**. Sem uma configuração de credenciais válida no Google Cloud, não é possível concluir um login real.
+
+As credenciais ficam exclusivamente no `.env` ou no gerenciador de segredos da hospedagem; não use o prefixo `VITE_`. O `.env` e o banco são ignorados pelo Git. O passo a passo segue a [documentação do Google para OpenID Connect](https://developers.google.com/identity/openid-connect/openid-connect).
+
+Usuários, sessões, configurações e orçamentos ficam em `DATABASE_PATH` (padrão `.data/3d-price.sqlite`). O usuário é identificado pelo `sub` imutável do Google, com ID interno próprio; mudanças de e-mail não criam uma segunda conta. Novas contas recebem `plan=free`, mantido no servidor. O login continua opcional: o modo visitante usa o navegador, e cada conta autenticada usa seu próprio conteúdo no backend. Cobranças de assinatura ainda não foram implementadas.
+
+## Testar login e conteúdo localmente
+
+Para este teste, Node.js e SQLite são suficientes. O projeto Firebase Spark não precisa ser configurado nem conectado. O banco roda no mesmo computador do backend; apenas o login OAuth se comunica com o Google e precisa de internet.
+
+1. Com as credenciais e o `SESSION_SECRET` já preenchidos no `.env`, execute `npm run dev`. Esse comando mantém frontend e backend funcionando juntos. Se estiverem abertos em terminais separados, encerre essas instâncias antes de iniciar o comando conjunto.
+2. Em outro terminal, execute `npm run check:local` para conferir a configuração, a API e a conexão do frontend. O diagnóstico não mostra credenciais, cookies ou dados pessoais.
+3. Abra `http://localhost:5173/3d-price-react/`, clique em **Entrar com Google** e conclua o acesso com sua conta. Confira o callback autorizado no Google: `http://localhost:5173/api/auth/google/callback`.
+4. Altere um filamento ou a empresa em **Configurações** e salve um orçamento na calculadora. Aguarde o aviso **Dados da conta salvos no servidor local.**
+5. Recarregue a página e confira **Orçamentos salvos**. Depois saia, entre novamente com a mesma conta e confirme que o conteúdo voltou. Reiniciar o backend também preserva o conteúdo no SQLite.
+6. Entre com outra conta: ela terá configurações e histórico próprios. Ao sair, você volta aos dados do modo visitante daquele navegador.
+
+As alterações em configurações e no histórico são salvas automaticamente, com um pequeno intervalo entre edições. Campos de cálculo e peças ainda não adicionadas a um orçamento salvo permanecem apenas na aba. O conteúdo da conta não é gravado no `localStorage` do visitante. Dados antigos do navegador só entram na conta ao escolher **Importar dados do modo visitante** e confirmar a substituição, ou ao importar um backup em **Configurações**.
+
+O salvamento exige a conta autenticada, a origem e o token CSRF corretos. Cada alteração informa a versão carregada: se outra aba já salvou uma versão mais nova, o servidor rejeita a gravação em vez de sobrescrevê-la. A interface mantém as alterações pendentes, oferece exportação de backup e pede confirmação antes de recarregar descartando essas alterações. Requisições de uma aba com outra identidade também são rejeitadas. O limite de cada envio é 5 MB, incluindo logo e histórico.
+
+Rotas disponíveis:
+
+| Método e rota                   | Finalidade                                         |
+| ------------------------------- | -------------------------------------------------- |
+| `GET /api/health`               | Verificação de disponibilidade                     |
+| `GET /api/auth/session`         | Conta atual e token CSRF para sair                 |
+| `GET /api/auth/google`          | Início do login Google                             |
+| `GET /api/auth/google/callback` | Retorno OAuth validado pelo servidor               |
+| `POST /api/auth/logout`         | Encerra a sessão; requer `Origin` e `X-CSRF-Token` |
+| `GET /api/account`              | Conta e plano; exige sessão autenticada            |
+| `GET /api/workspace`            | Carrega configurações e orçamentos da conta        |
+| `PUT /api/workspace`            | Salva o conteúdo validado com controle de versão   |
+
+As duas rotas de conteúdo exigem `X-Workspace-Owner` igual ao ID da sessão. A gravação também exige `Origin`, `X-CSRF-Token` e um corpo `{ "settings": ..., "version": ... }`. O servidor sempre escolhe a conta pela sessão, nunca por um ID arbitrário enviado pelo cliente.
+
+O campo `plan` é a base para a próxima etapa. Recursos pagos devem ter autorização e controle de assinatura no backend; o login ou um bloqueio visual no React, isoladamente, não protege esses recursos.
+
+## Executar o backend em produção
+
+O Node.js serve a API em `/api` e o frontend de `dist/` no caminho definido por `APP_URL`. Use HTTPS no proxy reverso e configure, no ambiente da hospedagem:
+
+```dotenv
+NODE_ENV=production
+APP_URL=https://seu-dominio.com/3d-price-react/
+PORT=3001
+DATABASE_PATH=/caminho/volume-privado/3d-price.sqlite
+TRUST_PROXY_HOPS=1
+```
+
+Defina também as credenciais Google e um `SESSION_SECRET` aleatório. `TRUST_PROXY_HOPS=1` pressupõe exatamente um proxy confiável; ajuste à topologia real e impeça o acesso público direto à porta Node.js. Cadastre no cliente Google o callback `https://seu-dominio.com/api/auth/google/callback`. Se mudar `APP_URL`, gere novamente o build para que o caminho dos assets acompanhe o endereço.
+
+```sh
+npm ci
+npm run build
+npm start
+```
+
+Persista o arquivo SQLite em um volume privado, incluindo os arquivos auxiliares durante backups consistentes. Esta configuração usa uma única instância Node.js; múltiplas réplicas exigirão um banco e um armazenamento de sessões compartilhados. `npm run preview` serve somente o frontend estático; use `npm run dev` para testar o login local.
+
+O workflow existente continua publicando somente o frontend no **GitHub Pages**, que não executa este backend Node.js. O login público depende da implantação do servidor. A opção preparada aqui é servir frontend e API juntos na mesma origem; nenhuma implantação ou alteração de domínio foi realizada.
 
 ## Estilos
 
@@ -50,7 +130,7 @@ O Tailwind v4 [não foi projetado para ser processado com Sass](https://tailwind
 
 Mantém o formato dos backups e as chaves `3dprice.v2` e `3dprice.v1` da versão anterior. Para levar dados de outro navegador ou dispositivo, exporte o backup na versão original e importe em **Configurações** na versão React.
 
-Os dois sites GitHub Pages usam o mesmo domínio `sarapnegoceki.github.io`. No mesmo navegador, compartilham o armazenamento local por compatibilidade; mudanças nos dados podem aparecer nas duas versões. Faça um backup antes de testar. Não há sincronização entre dispositivos, autenticação, backend ou pagamentos nesta etapa.
+Os dois sites GitHub Pages usam o mesmo domínio `sarapnegoceki.github.io`. No modo visitante, compartilham o armazenamento local por compatibilidade; mudanças podem aparecer nas duas versões. Ao entrar, o conteúdo vem exclusivamente da conta no backend. Use a importação explícita do modo visitante ou o backup JSON para transferir dados antigos. No teste local, o banco permanece no computador que executa Node.js; seu conteúdo só estará acessível online quando esse backend for hospedado.
 
 Importações inválidas são rejeitadas antes de substituir os dados. Taxas adicionais que tornam a venda matematicamente inviável impedem salvar um preço inválido. As taxas de marketplace continuam sendo referências editáveis da v5.1, sem atualização comercial nesta migração.
 
@@ -59,6 +139,11 @@ Importações inválidas são rejeitadas antes de substituir os dados. Taxas adi
 | Arquivo                                 | Responsabilidade                                             |
 | --------------------------------------- | ------------------------------------------------------------ |
 | `App.jsx`                               | Navegação e estrutura da aplicação                           |
+| `AccountMenu.jsx`, `useAuth.js`         | Login, conta e saída no frontend                             |
+| `useWorkspace.js`, `workspace-api.js`   | Carregamento e salvamento por conta, com fila e versões      |
+| `WorkspaceNotice.jsx`                   | Estado do salvamento, recuperação e importação do visitante  |
+| `server/`                               | API Node.js, autenticação Google, usuários e sessões SQLite  |
+| `.env.example`                          | Configuração de referência sem credenciais                   |
 | `Calculator.jsx`                        | Campos, resultado e lista de itens                           |
 | `Settings.jsx`, `History.jsx`           | Configurações e histórico sob demanda                        |
 | `useStudio.js`                          | Estado React, persistência e ações do usuário                |
@@ -68,11 +153,15 @@ Importações inválidas são rejeitadas antes de substituir os dados. Taxas adi
 | `styles/tailwind.css`                   | Tema e utilitários Tailwind compilados separadamente         |
 | `model.test.js`, `legacy-fixtures.json` | Regressão e compatibilidade com a v5.1                       |
 
-Os módulos React ficam na raiz deste projeto pequeno, e os módulos Sass em `styles/`; os arquivos de build e as dependências não entram no Git.
+Os módulos React ficam na raiz deste projeto pequeno, os módulos Sass em `styles/` e o backend em `server/`; os arquivos de build, banco, segredos e dependências não entram no Git.
 
 ## Validação e publicação
 
 Os testes incluem 33 cenários de cálculo gerados a partir do código original v5.1: venda direta, Mercado Livre, faixas da Shopee, quantidades, minutos, custos extras e desgaste individual. Também verificam descontos, backups antigos, dados inválidos, CSV e escape dos textos no documento de impressão.
+
+Os testes de autenticação verificam login, troca do ID da sessão, rejeição de `state` alterado ou expirado, proteção CSRF, logout, persistência e limite de tentativas. A verificação de ID tokens é testada com assinaturas RSA reais, incluindo assinatura inválida, expiração, emissor, audiência, `nonce` e e-mail não verificado. As trocas HTTP com o Google são simuladas; o teste com uma conta real depende das credenciais configuradas no console.
+
+Os testes de conteúdo verificam isolamento entre usuários, persistência após reiniciar o banco, rejeição de payloads inválidos e conflitos de versão. No frontend, os testes usam React em Strict Mode com um navegador simulado para conferir troca de conta, respostas atrasadas, falha e repetição do salvamento, proteção de alterações pendentes e importação explícita dos dados do visitante.
 
 A configuração segue as documentações oficiais do [Tailwind com Vite](https://tailwindcss.com/docs/installation/using-vite) e do [Vite no GitHub Pages](https://vite.dev/guide/static-deploy.html#github-pages).
 
