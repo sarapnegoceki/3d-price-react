@@ -24,9 +24,18 @@ export function createApp({
       },
     }),
   );
-  app.get("/api/health", (_request, response) =>
-    response.json({ status: "ok" }),
-  );
+  app.get("/api/health", async (_request, response) => {
+    response.set("Cache-Control", "no-store");
+    try {
+      await storage.health?.();
+      response.json({
+        status: "ok",
+        ...(config.commit ? { commit: config.commit } : {}),
+      });
+    } catch {
+      response.status(503).json({ status: "unavailable" });
+    }
+  });
   app.use("/api", (_request, response, next) => {
     response.set("Cache-Control", "no-store");
     response.set("Referrer-Policy", "no-referrer");

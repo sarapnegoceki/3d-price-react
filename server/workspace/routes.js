@@ -7,8 +7,8 @@ export function registerWorkspaceRoutes(
   app,
   { storage, currentUser, validCsrf },
 ) {
-  function authenticated(request, response, next) {
-    const user = currentUser(request);
+  async function authenticated(request, response, next) {
+    const user = await currentUser(request);
     if (!user)
       return response.status(401).json({ error: "AUTHENTICATION_REQUIRED" });
     // An old tab must not write account A's content after another tab signs into B.
@@ -18,8 +18,8 @@ export function registerWorkspaceRoutes(
     request.workspaceUser = user;
     next();
   }
-  app.get("/api/workspace", authenticated, (request, response) => {
-    const saved = storage.getWorkspace(request.workspaceUser.id);
+  app.get("/api/workspace", authenticated, async (request, response) => {
+    const saved = await storage.getWorkspace(request.workspaceUser.id);
     response.json({
       ownerId: request.workspaceUser.id,
       ...(saved || { settings: defaults(), version: 0, updatedAt: null }),
@@ -34,7 +34,7 @@ export function registerWorkspaceRoutes(
       next();
     },
     express.json({ limit: "5mb" }),
-    (request, response) => {
+    async (request, response) => {
       const { version, settings } = request.body || {};
       if (
         !Number.isSafeInteger(version) ||
@@ -55,7 +55,7 @@ export function registerWorkspaceRoutes(
       } catch {
         return response.status(400).json({ error: "INVALID_WORKSPACE" });
       }
-      const saved = storage.saveWorkspace(
+      const saved = await storage.saveWorkspace(
         request.workspaceUser.id,
         data,
         version,

@@ -332,6 +332,8 @@ test("configuration fails closed for production and rejects unsafe frontend URLs
       ...settings,
       NODE_ENV: "production",
       APP_URL: "https://example.com/",
+      DATABASE_URL:
+        "postgresql://test:password@db.example.com/app?sslmode=require",
     }).callbackUrl,
     "https://example.com/api/auth/google/callback",
   );

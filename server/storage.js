@@ -96,6 +96,9 @@ export function createStorage(filename) {
   timer.unref();
   return {
     sessionStore: new SqliteSessionStore(database),
+    health() {
+      database.prepare("SELECT 1").get();
+    },
     upsertUser(profile) {
       const now = new Date().toISOString();
       database

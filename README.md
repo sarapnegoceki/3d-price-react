@@ -58,7 +58,7 @@ Para habilitar o login local:
 
 As credenciais ficam exclusivamente no `.env` ou no gerenciador de segredos da hospedagem; não use o prefixo `VITE_`. O `.env` e o banco são ignorados pelo Git. O passo a passo segue a [documentação do Google para OpenID Connect](https://developers.google.com/identity/openid-connect/openid-connect).
 
-Usuários, sessões, configurações e orçamentos ficam em `DATABASE_PATH` (padrão `.data/3d-price.sqlite`). O usuário é identificado pelo `sub` imutável do Google, com ID interno próprio; mudanças de e-mail não criam uma segunda conta. Novas contas recebem `plan=free`, mantido no servidor por compatibilidade. Todos os recursos são gratuitos: visitantes calculam com dados temporários e contas autenticadas podem guardar seu conteúdo no backend.
+Em desenvolvimento sem `DATABASE_URL`, usuários, sessões, configurações e orçamentos ficam no SQLite de `DATABASE_PATH` (padrão `.data/3d-price.sqlite`). Com `DATABASE_URL`, o backend usa PostgreSQL; em produção essa configuração é obrigatória. O usuário é identificado pelo `sub` imutável do Google, com ID interno próprio; mudanças de e-mail não criam uma segunda conta. Novas contas recebem `plan=free`, mantido no servidor por compatibilidade. Todos os recursos são gratuitos: visitantes calculam com dados temporários e contas autenticadas podem guardar seu conteúdo no backend.
 
 ## Testar login e conteúdo localmente
 
@@ -93,29 +93,15 @@ As duas rotas de conteúdo exigem `X-Workspace-Owner` igual ao ID da sessão. A 
 
 O campo `plan` não bloqueia funcionalidades nem representa uma assinatura. A autorização de leitura e gravação depende da sessão autenticada, validada no backend, além dos controles da interface.
 
-## Executar o backend em produção
+## Publicar frontend e backend — Render + Neon
 
-O Node.js serve a API em `/api` e o frontend de `dist/` no caminho definido por `APP_URL`. Use HTTPS no proxy reverso e configure, no ambiente da hospedagem:
+O frontend e a API são servidos pelo mesmo Web Service no Render. Usuários, sessões e conteúdo ficam no PostgreSQL da Neon; a produção começa com um banco vazio. A configuração está em `render.yaml` e o passo a passo está em [docs/deployment.md](docs/deployment.md).
 
-```dotenv
-NODE_ENV=production
-APP_URL=https://seu-dominio.com/3d-price-react/
-PORT=3001
-DATABASE_PATH=/caminho/volume-privado/3d-price.sqlite
-TRUST_PROXY_HOPS=1
-```
+A cada push na `main`, o GitHub Actions testa a aplicação com PostgreSQL, gera o frontend e pede ao Render o deploy do SHA validado. O workflow só conclui quando `/api/health` confirma esse SHA e a conexão com o banco. Configure o secret `RENDER_DEPLOY_HOOK_URL` e a variable `RENDER_APP_URL` no GitHub; as credenciais Google e `DATABASE_URL` ficam no Render.
 
-Defina também as credenciais Google e um `SESSION_SECRET` aleatório. `TRUST_PROXY_HOPS=1` pressupõe exatamente um proxy confiável; ajuste à topologia real e impeça o acesso público direto à porta Node.js. Cadastre no cliente Google o callback `https://seu-dominio.com/api/auth/google/callback`. Se mudar `APP_URL`, gere novamente o build para que o caminho dos assets acompanhe o endereço.
+O Render fornece seu endereço HTTPS em `RENDER_EXTERNAL_URL`, usado também pelo build. Se houver domínio próprio, defina `APP_URL` no serviço. Cadastre no Google o callback `https://SEU-SERVICO.onrender.com/api/auth/google/callback`. O Blueprint gera um segredo de sessão persistente e usa `TRUST_PROXY_HOPS=1` para o proxy HTTPS do Render.
 
-```sh
-npm ci
-npm run build
-npm start
-```
-
-Persista o arquivo SQLite em um volume privado, incluindo os arquivos auxiliares durante backups consistentes. Esta configuração usa uma única instância Node.js; múltiplas réplicas exigirão um banco e um armazenamento de sessões compartilhados. `npm run preview` serve somente o frontend estático; use `npm run dev` para testar o login local.
-
-O workflow existente continua publicando somente o frontend no **GitHub Pages**, que não executa este backend Node.js. O login público depende da implantação do servidor. A opção preparada aqui é servir frontend e API juntos na mesma origem; nenhuma implantação ou alteração de domínio foi realizada.
+A publicação estática no GitHub Pages é substituída pelo workflow do Render. SQLite continua disponível no desenvolvimento local. Nenhum arquivo local de banco é enviado à Neon automaticamente.
 
 ## Estilos
 
@@ -179,4 +165,4 @@ Os testes de conteúdo verificam isolamento entre usuários, persistência após
 
 A configuração segue as documentações oficiais do [Tailwind com Vite](https://tailwindcss.com/docs/installation/using-vite) e do [Vite no GitHub Pages](https://vite.dev/guide/static-deploy.html#github-pages).
 
-Em **Settings → Pages**, a origem é **GitHub Actions**. O workflow `.github/workflows/deploy.yml` instala as dependências pelo lockfile, executa os testes, gera o build e publica `dist/` a cada push em `main`. Não requer tokens pessoais nem credenciais no código.
+O workflow `.github/workflows/deploy.yml` instala pelo lockfile, executa os testes com PostgreSQL 17, gera o build e publica no Render após cada push em `main`. A configuração de secrets e variáveis está em [docs/deployment.md](docs/deployment.md).
