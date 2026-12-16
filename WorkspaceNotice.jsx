@@ -19,6 +19,21 @@ export default function WorkspaceNotice({ workspace, studio, auth }) {
   const conflict = ["WORKSPACE_CONFLICT", "ACCOUNT_CHANGED"].includes(
     error?.code,
   );
+  if (!ownerId)
+    return (
+      <div className="workspace-notice">
+        <span>
+          Calculadora gratuita. Seus ajustes ficam só nesta aba e são
+          descartados ao recarregar. Entre com Google para guardar orçamentos,
+          filamentos e impressoras.
+        </span>
+        {auth.status === "ready" && auth.googleEnabled && (
+          <div className="workspace-actions">
+            <a href={auth.loginUrl}>Entrar para guardar meus dados</a>
+          </div>
+        )}
+      </div>
+    );
   return (
     <div
       className={`workspace-notice ${failed ? "has-error" : ""}`}
@@ -27,16 +42,12 @@ export default function WorkspaceNotice({ workspace, studio, auth }) {
       <span>
         {failed
           ? failures[error?.code] ||
-            (ownerId
-              ? "Não foi possível acessar os dados da conta. Suas alterações nesta aba foram mantidas; tente novamente."
-              : "Não foi possível salvar neste navegador. Exporte um backup para guardar os dados.")
+            "Não foi possível acessar os dados da conta. Suas alterações nesta aba foram mantidas; tente novamente."
           : !loaded
             ? "Carregando seus dados…"
-            : ownerId
-              ? status === "saved"
-                ? "Dados da conta salvos no servidor local."
-                : "Salvando dados da conta…"
-              : "Modo visitante: os dados são salvos neste navegador."}
+            : status === "saved"
+              ? "Dados salvos na sua conta."
+              : "Salvando dados da conta…"}
       </span>
       <div className="workspace-actions">
         {loaded && failed && (
@@ -51,7 +62,7 @@ export default function WorkspaceNotice({ workspace, studio, auth }) {
         {failed && ownerId && <a href={auth.loginUrl}>Entrar novamente</a>}
         {ownerId && loaded && workspace.hasGuestData && !failed && (
           <button onClick={workspace.importGuest}>
-            Importar dados do modo visitante
+            Importar dados antigos deste navegador
           </button>
         )}
       </div>

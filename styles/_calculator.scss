@@ -1,6 +1,58 @@
 @use "tokens";
 
 @layer components {
+  .printer-picker {
+    min-width: 0;
+    .printer-power-help {
+      margin: 12px 0 0;
+    }
+  }
+  .printer-specs {
+    margin-top: 12px;
+    border: 1px solid #293951;
+    border-radius: 9px;
+    padding: 12px;
+    background: #0b1423;
+    font-size: 12px;
+    line-height: 1.6;
+    summary {
+      cursor: pointer;
+      color: #c8e2ff;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+    summary:focus-visible {
+      outline: 2px solid tokens.$focus-ring;
+      outline-offset: 4px;
+    }
+    dl {
+      display: grid;
+      gap: 10px;
+      margin: 16px 0;
+    }
+    dt {
+      color: #86a1c3;
+    }
+    dd {
+      margin: 2px 0 0;
+      color: tokens.$text;
+      overflow-wrap: anywhere;
+    }
+    .outline {
+      margin-top: 12px;
+    }
+  }
+  .printer-source-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin: 12px 0;
+    a {
+      color: #ffbc83;
+      overflow-wrap: anywhere;
+      text-underline-offset: 3px;
+    }
+  }
   .metric {
     padding: 21px 24px;
     min-width: 0;

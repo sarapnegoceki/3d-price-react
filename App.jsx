@@ -48,19 +48,26 @@ function StudioApplication({ auth }) {
           aria-label="Menu principal"
           className="flex flex-col gap-2.25 max-[750px]:flex-row max-[750px]:w-full"
         >
-          {navigation.map((item) => (
-            <button
-              key={item.id}
-              className={`nav ${studio.page === item.id ? "active" : ""}`}
-              aria-current={studio.page === item.id ? "page" : undefined}
-              onClick={() => studio.setPage(item.id)}
-            >
-              {item.icon} <span>{item.label}</span>
-              {item.id === "history" && (
-                <span className="count">{studio.settings.quotes.length}</span>
-              )}
-            </button>
-          ))}
+          {navigation
+            .filter((item) => item.id !== "history" || studio.canSave)
+            .map((item) => (
+              <button
+                key={item.id}
+                className={`nav ${studio.page === item.id ? "active" : ""}`}
+                aria-current={studio.page === item.id ? "page" : undefined}
+                onClick={() => studio.setPage(item.id)}
+              >
+                {item.icon}{" "}
+                <span>
+                  {item.id === "settings" && !studio.canSave
+                    ? "Ajustes do cálculo"
+                    : item.label}
+                </span>
+                {item.id === "history" && (
+                  <span className="count">{studio.settings.quotes.length}</span>
+                )}
+              </button>
+            ))}
         </nav>
         <div className="aside-bottom">
           <div className="dot" />
@@ -69,9 +76,9 @@ function StudioApplication({ auth }) {
             <small>
               {auth.user
                 ? workspace.status === "saved"
-                  ? "Salvos no servidor local"
+                  ? "Salvos na sua conta"
                   : "Verifique o salvamento"
-                : "Salvos neste navegador"}
+                : "Ajustes temporários nesta aba"}
             </small>
           </div>
         </div>
@@ -107,7 +114,7 @@ function StudioApplication({ auth }) {
           >
             {studio.page === "calculator" ? (
               <Calculator studio={studio} />
-            ) : studio.page === "history" ? (
+            ) : studio.page === "history" && studio.canSave ? (
               <History studio={studio} />
             ) : (
               <Settings studio={studio} />
@@ -118,7 +125,7 @@ function StudioApplication({ auth }) {
           3D Price <span>•</span>{" "}
           {auth.user
             ? "Configurações e orçamentos salvos na sua conta. Faça backups periódicos."
-            : "Seus cálculos permanecem neste navegador. Faça backups periódicos."}
+            : "Calculadora gratuita. Entre com Google para guardar seus dados."}
         </footer>
       </main>
       <div

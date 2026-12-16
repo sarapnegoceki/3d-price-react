@@ -1,10 +1,13 @@
 import { money, totals } from "./model.js";
+import PrinterPicker from "./PrinterPicker.jsx";
 
 export default function Calculator({ studio }) {
   const {
+    canSave,
     settings,
     result,
     fieldProps,
+    presetProps,
     quoteItems,
     editingIndex,
     addItem,
@@ -38,7 +41,7 @@ export default function Calculator({ studio }) {
         <div className="metric">
           <small>IMPRESSORA</small>
           <b id="activePrinter">{result.pr.name}</b>
-          <span id="activeWatts">{`${result.pr.watts} W em média`}</span>
+          <span id="activeWatts">{`${result.pr.watts} W no cálculo`}</span>
         </div>
         <div className="metric">
           <small>MARKUP PADRÃO</small>
@@ -76,24 +79,35 @@ export default function Calculator({ studio }) {
               </label>
               <label>
                 Filamento
-                <select id="filament" {...fieldProps("filament")}>
-                  {settings.filaments.map((f) => (
-                    <option key={f.id} value={f.id}>
-                      {f.name}
-                    </option>
-                  ))}
-                </select>
+                {canSave ? (
+                  <select id="filament" {...fieldProps("filament")}>
+                    {settings.filaments.map((f) => (
+                      <option key={f.id} value={f.id}>
+                        {f.name}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <input
+                    id="filamentName"
+                    maxLength="100"
+                    {...presetProps("filament", "name")}
+                  />
+                )}
               </label>
-              <label>
-                Impressora
-                <select id="printer" {...fieldProps("printer")}>
-                  {settings.printers.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              {!canSave && (
+                <label className="full">
+                  Preço do filamento por kg (R$)
+                  <input
+                    id="filamentPrice"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    {...presetProps("filament", "price")}
+                  />
+                </label>
+              )}
+              <PrinterPicker studio={studio} />
               <label>
                 Gasto de filamento{" "}
                 <small>(gramas por unidade informadas pelo fatiador)</small>
@@ -360,9 +374,11 @@ export default function Calculator({ studio }) {
               <strong id="markupShown">{`${result.markup.toLocaleString("pt-BR")}%`}</strong>
             </div>
             <div className="result-actions">
-              <button id="saveQuote" onClick={saveQuote} className="primary">
-                ＋ Salvar orçamento
-              </button>
+              {canSave && (
+                <button id="saveQuote" onClick={saveQuote} className="primary">
+                  ＋ Salvar orçamento
+                </button>
+              )}
               <button
                 id="pdfQuote"
                 onClick={printQuote}

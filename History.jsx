@@ -1,6 +1,7 @@
 import { money } from "./model.js";
 
 export default function History({ studio }) {
+  if (!studio.canSave) return null;
   const { settings, openQuote, deleteQuote, exportCsv } = studio;
   return (
     <section id="history">
@@ -11,8 +12,7 @@ export default function History({ studio }) {
             Orçamentos <em>salvos.</em>
           </h1>
           <p className="subtitle">
-            Consulte, recupere e duplique orçamentos anteriores{" "}
-            {studio.workspace.ownerId ? "da sua conta" : "neste dispositivo"}.
+            Consulte, recupere e duplique orçamentos anteriores da sua conta.
           </p>
         </div>
       </div>

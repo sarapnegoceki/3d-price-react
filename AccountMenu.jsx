@@ -29,9 +29,7 @@ export default function AccountMenu({ auth }) {
       </span>
       <div className="account-details" title={auth.user.email}>
         <strong>{auth.user.name}</strong>
-        <span>
-          {auth.user.plan === "free" ? "Plano gratuito" : "Minha conta"}
-        </span>
+        <span>Conta gratuita</span>
       </div>
       <button
         className="account-signout"

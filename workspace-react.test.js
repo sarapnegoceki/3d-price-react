@@ -4,6 +4,7 @@ import { act, createElement, StrictMode, useLayoutEffect } from "react";
 import { JSDOM } from "jsdom";
 import { defaults, STORAGE_KEY } from "./model.js";
 import useWorkspace from "./useWorkspace.js";
+import useStudio from "./useStudio.js";
 
 const account = (id) => ({
   user: { id },
@@ -30,17 +31,20 @@ async function browser(t, intercept) {
     document: dom.window.document,
     IS_REACT_ACT_ENVIRONMENT: true,
   });
+  window.scrollTo = () => {};
   const rows = new Map([
     ["alice", { settings: content("Alice"), version: 1 }],
     ["bob", { settings: content("Bob"), version: 1 }],
   ]);
   const writes = [];
+  const requests = [];
   const respond = (data, status = 200) =>
     new Response(JSON.stringify(data), {
       status,
       headers: { "Content-Type": "application/json" },
     });
   globalThis.fetch = async (_url, options) => {
+    requests.push({ url: _url, options });
     const ownerId = options.headers["X-Workspace-Owner"];
     const row = rows.get(ownerId) || { settings: defaults(), version: 0 };
     const override = intercept?.({ ownerId, options, respond });
@@ -59,11 +63,13 @@ async function browser(t, intercept) {
   };
   const { createRoot } = await import("react-dom/client");
   const root = createRoot(document.getElementById("root"));
-  let latest;
+  let latest, latestStudio;
   function Probe({ auth }) {
     const workspace = useWorkspace(auth);
+    const studio = useStudio(workspace);
     useLayoutEffect(() => {
       latest = workspace;
+      latestStudio = studio;
     });
     return createElement(
       "p",
@@ -83,17 +89,17 @@ async function browser(t, intercept) {
   return {
     rows,
     writes,
+    requests,
     get current() {
       return latest;
     },
-    async render(auth) {
+    get studio() {
+      return latestStudio;
+    },
+    async render(auth, key = auth.user?.id || "guest") {
       await act(async () =>
         root.render(
-          createElement(
-            StrictMode,
-            null,
-            createElement(Probe, { key: auth.user?.id || "guest", auth }),
-          ),
+          createElement(StrictMode, null, createElement(Probe, { key, auth })),
         ),
       );
     },
@@ -104,7 +110,8 @@ test("account content is isolated from other accounts and the visitor's localSto
   const page = await browser(t);
   window.localStorage.setItem(STORAGE_KEY, JSON.stringify(content("Visitor")));
   await page.render({ ...guest, status: "loading" });
-  assert.equal(page.current.loaded, false);
+  assert.equal(page.current.loaded, true);
+  assert.deepEqual(page.current.settings, defaults());
   await page.render(account("alice"));
   assert.equal(page.current.settings.companyName, "Alice");
   assert.equal(page.writes.length, 0);
@@ -123,9 +130,205 @@ test("account content is isolated from other accounts and the visitor's localSto
   await page.render(account("bob"));
   assert.equal(page.current.settings.companyName, "Bob");
   await page.render(guest);
-  assert.equal(page.current.settings.companyName, "Visitor");
+  assert.deepEqual(page.current.settings, defaults());
   await page.render(account("alice"));
   assert.equal(page.current.settings.companyName, "Alice updated");
+});
+
+test("public calculations work while auth is pending or unavailable without storage or workspace requests", async (t) => {
+  const page = await browser(t);
+  let storageAccesses = 0;
+  Object.defineProperty(window, "localStorage", {
+    get() {
+      storageAccesses++;
+      throw new Error("Browser storage unavailable");
+    },
+  });
+  await page.render({ ...guest, status: "loading" });
+  assert.equal(page.current.loaded, true);
+  assert.equal(page.studio.canSave, false);
+  const originalCost = page.studio.result.cost;
+  await act(async () => {
+    page.studio
+      .presetProps("filament", "price")
+      .onChange({ target: { value: "180" } });
+    page.studio
+      .presetProps("printer", "watts")
+      .onChange({ target: { value: "250" } });
+    page.studio.settingProps("markup").onChange({ target: { value: "150" } });
+  });
+  assert.ok(page.studio.result.cost > originalCost);
+  assert.equal(page.studio.result.fil.price, 180);
+  assert.equal(page.studio.result.pr.watts, 250);
+  assert.equal(page.studio.result.markup, 150);
+  await page.render(guest);
+  await page.render({ ...guest, status: "unavailable" });
+  assert.equal(page.studio.result.fil.price, 180);
+  assert.equal(page.current.status, "temporary");
+  assert.equal(page.current.dirty, false);
+  assert.equal(await page.current.flush(), false);
+  const warning = new window.Event("beforeunload", { cancelable: true });
+  window.dispatchEvent(warning);
+  assert.equal(warning.defaultPrevented, false);
+  assert.equal(page.requests.length, 0);
+  assert.equal(storageAccesses, 0);
+});
+
+test("a fresh guest mount discards temporary edits without replacing legacy browser content", async (t) => {
+  const page = await browser(t);
+  const legacy = JSON.stringify(content("Preserved legacy data"));
+  window.localStorage.setItem(STORAGE_KEY, legacy);
+  await page.render(guest);
+  await act(async () => {
+    page.studio
+      .presetProps("filament", "name")
+      .onChange({ target: { value: "PETG temporário" } });
+    page.studio
+      .settingProps("companyName")
+      .onChange({ target: { value: "Temporary studio" } });
+    page.studio
+      .fieldProps("pieceName")
+      .onChange({ target: { value: "Temporary piece" } });
+  });
+  await act(async () => page.studio.addItem());
+  assert.equal(page.studio.quoteItems.length, 1);
+  assert.equal(page.studio.quoteItems[0].filament, "PETG temporário");
+  assert.equal(page.current.settings.companyName, "Temporary studio");
+  window.dispatchEvent(
+    new window.StorageEvent("storage", {
+      key: STORAGE_KEY,
+      newValue: JSON.stringify(content("Other tab")),
+    }),
+  );
+  assert.equal(page.current.settings.companyName, "Temporary studio");
+  await page.render(guest, "fresh-guest");
+  assert.deepEqual(page.current.settings, defaults());
+  assert.equal(page.studio.quoteItems.length, 0);
+  assert.equal(page.studio.draft.pieceName, "");
+  assert.equal(window.localStorage.getItem(STORAGE_KEY), legacy);
+  assert.equal(page.requests.length, 0);
+});
+
+test("guest actions cannot save quotes, open history or import and export stored content", async (t) => {
+  const page = await browser(t);
+  await page.render(guest);
+  let fileRead = false;
+  window.confirm = () => {
+    throw new Error("Guest action reached a confirmation");
+  };
+  await act(async () => {
+    page.studio.saveQuote();
+    page.studio.openQuote({ id: "private", name: "Private quote" });
+    page.studio.deleteQuote("private");
+    page.studio.setPage("history");
+    page.studio.exportBackup();
+    page.studio.exportCsv();
+    await page.studio.importBackup({
+      text: async () => {
+        fileRead = true;
+        return "{}";
+      },
+    });
+  });
+  assert.equal(page.studio.page, "calculator");
+  assert.deepEqual(page.current.settings, defaults());
+  assert.equal(page.studio.canSave, false);
+  assert.match(page.studio.toast, /Entre com Google/);
+  assert.equal(fileRead, false);
+  assert.equal(page.requests.length, 0);
+});
+
+test("a signed-in account can save a quote and settings, then logout returns to a temporary calculation", async (t) => {
+  const page = await browser(t);
+  await page.render(account("alice"));
+  assert.equal(page.studio.canSave, true);
+  await act(async () => {
+    page.studio
+      .fieldProps("pieceName")
+      .onChange({ target: { value: "Peça da Alice" } });
+    page.studio.settingProps("markup").onChange({ target: { value: "120" } });
+  });
+  await act(async () => page.studio.saveQuote());
+  await act(async () => assert.equal(await page.current.flush(), true));
+  await act(async () => page.studio.setPage("history"));
+  assert.equal(page.studio.page, "history");
+  const saved = page.rows.get("alice").settings;
+  assert.equal(saved.quotes.length, 1);
+  assert.equal(saved.quotes[0].name, "Peça da Alice");
+  assert.equal(saved.markup, 120);
+  await page.render(guest);
+  assert.equal(page.studio.canSave, false);
+  assert.equal(page.studio.page, "calculator");
+  assert.deepEqual(page.current.settings, defaults());
+  await page.render(account("alice"));
+  assert.equal(page.current.settings.quotes[0].name, "Peça da Alice");
+});
+
+test("guests select catalog models and customize energy without storage requests or duplicate presets", async (t) => {
+  const page = await browser(t);
+  await page.render(guest);
+  const choose = async (id) =>
+    act(async () =>
+      page.studio.fieldProps("printer").onChange({ target: { value: id } }),
+    );
+  await choose("catalog:bambu-a1-mini");
+  assert.equal(page.studio.result.pr.name, "Bambu Lab A1 mini");
+  assert.equal(page.studio.result.pr.watts, 80);
+  await act(async () =>
+    page.studio
+      .presetProps("printer", "watts")
+      .onChange({ target: { value: "70" } }),
+  );
+  assert.equal(page.studio.result.pr.powerBasis, "custom");
+  await choose("catalog:creality-ender-3-v3-se");
+  assert.equal(page.studio.result.pr.watts, 350);
+  await choose("catalog:bambu-a1-mini");
+  assert.equal(page.studio.result.pr.watts, 70);
+  assert.equal(page.current.settings.printers.length, 3);
+  await act(async () => page.studio.restorePrinterPower());
+  assert.equal(page.studio.result.pr.watts, 80);
+  assert.equal(page.studio.result.pr.powerBasis, "official-average");
+  await act(async () => page.studio.addItem());
+  assert.equal(page.studio.quoteItems[0].printer, "Bambu Lab A1 mini");
+  assert.equal(page.studio.quoteItems[0].printerId, "catalog:bambu-a1-mini");
+  assert.equal(page.requests.length, 0);
+  await page.render(guest, "new-guest");
+  assert.deepEqual(page.current.settings, defaults());
+});
+
+test("catalog voltage and personalized power persist only in the signed-in account", async (t) => {
+  const page = await browser(t);
+  await page.render(account("alice"));
+  await act(async () =>
+    page.studio
+      .fieldProps("printer")
+      .onChange({ target: { value: "catalog:anycubic-kobra-x" } }),
+  );
+  await act(async () => page.studio.setPrinterPowerVariant("220"));
+  assert.equal(page.studio.result.pr.watts, 1450);
+  assert.equal(page.studio.result.pr.powerVariant, "220");
+  await act(async () =>
+    page.studio
+      .presetProps("printer", "watts")
+      .onChange({ target: { value: "125" } }),
+  );
+  await act(async () => page.studio.saveQuote());
+  await act(async () => assert.equal(await page.current.flush(), true));
+  const saved = page.rows.get("alice").settings;
+  assert.equal(saved.printers[1].watts, 125);
+  assert.equal(saved.printers[1].powerBasis, "custom");
+  assert.equal(saved.quotes[0].printer, "Anycubic Kobra X");
+  await page.render(account("bob"));
+  assert.equal(page.current.settings.printers.length, 1);
+  await page.render(account("alice"));
+  await act(async () =>
+    page.studio
+      .fieldProps("printer")
+      .onChange({ target: { value: "catalog:anycubic-kobra-x" } }),
+  );
+  assert.equal(page.studio.result.pr.watts, 125);
+  assert.equal(page.studio.result.pr.powerVariant, "220");
+  assert.equal(page.current.settings.printers.length, 2);
 });
 
 test("late responses from the previous account cannot replace the current account's data", async (t) => {

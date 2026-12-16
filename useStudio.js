@@ -12,6 +12,11 @@ import {
   validDuration,
   validateBackup,
 } from "./model.js";
+import {
+  catalogPower,
+  createCatalogPrinter,
+  findCatalogPrinter,
+} from "./printer-catalog.js";
 
 export function download(data, name, type) {
   const url = URL.createObjectURL(new Blob([data], { type }));
@@ -24,6 +29,7 @@ export function download(data, name, type) {
 
 export default function useStudio(workspace) {
   const { settings, setSettings } = workspace;
+  const canSave = Boolean(workspace.ownerId && workspace.loaded);
   const [draft, setDraft] = useState(initialDraft);
   const [newFields, setNewFields] = useState({
     newFilName: "",
@@ -65,15 +71,82 @@ export default function useStudio(workspace) {
     () => calculate(draft, settings, selected),
     [draft, settings, selected.filament, selected.printer],
   );
+  function requireAccount() {
+    if (canSave) return true;
+    notify("Entre com Google para guardar seus dados na conta.");
+    return false;
+  }
+  function navigate(nextPage) {
+    if (nextPage === "history" && !requireAccount()) return;
+    setPage(nextPage);
+  }
+  // Guest values live only in React state and can still be used in PDFs.
+  function presetProps(kind, field) {
+    const key = kind === "filament" ? "filaments" : "printers";
+    const preset = settings[key].find((item) => item.id === selected[kind]);
+    return {
+      value: preset[field],
+      onChange: (event) => {
+        const value =
+          field === "name" ? event.target.value : positive(event.target.value);
+        setSettings((previous) => ({
+          ...previous,
+          [key]: previous[key].map((item) =>
+            item.id === preset.id
+              ? {
+                  ...item,
+                  [field]: value,
+                  ...(kind === "printer" && field === "watts"
+                    ? { powerBasis: "custom" }
+                    : {}),
+                }
+              : item,
+          ),
+        }));
+      },
+    };
+  }
+  function selectPrinter(id) {
+    if (id.startsWith("catalog:")) {
+      const printer = createCatalogPrinter(id.slice("catalog:".length));
+      if (!printer) return;
+      // The public catalog is bundled once. Only a selected model enters the
+      // current workspace; visitors keep it in memory and signed-in users save it.
+      setSettings((previous) =>
+        previous.printers.some((item) => item.id === id)
+          ? previous
+          : { ...previous, printers: [...previous.printers, printer] },
+      );
+    } else if (!settings.printers.some((printer) => printer.id === id)) return;
+    setSelection((previous) => ({ ...previous, printer: id }));
+  }
+  function setPrinterPowerVariant(variantId) {
+    const model = findCatalogPrinter(result.pr.catalogId);
+    if (!model) return;
+    const reference = catalogPower(model, variantId);
+    setSettings((previous) => ({
+      ...previous,
+      printers: previous.printers.map((printer) =>
+        printer.id === selected.printer
+          ? { ...printer, ...reference }
+          : printer,
+      ),
+    }));
+  }
+  function restorePrinterPower() {
+    setPrinterPowerVariant(result.pr.powerVariant);
+  }
   function fieldProps(id) {
     if (id === "filament" || id === "printer")
       return {
         value: selected[id],
-        onChange: (event) =>
+        onChange: (event) => {
+          if (id === "printer") return selectPrinter(event.target.value);
           setSelection((previous) => ({
             ...previous,
             [id]: event.target.value,
-          })),
+          }));
+        },
       };
     return {
       value: draft[id],
@@ -201,6 +274,7 @@ export default function useStudio(workspace) {
     notify("Lista de peças limpa.");
   }
   function saveQuote() {
+    if (!requireAccount()) return;
     if (!quoteItems.length && !checkQuote()) return;
     const items = quoteItems.length
       ? quoteItems.map((item) => ({ ...item }))
@@ -235,13 +309,10 @@ export default function useStudio(workspace) {
       quotes: [quote, ...previous.quotes.filter((q) => q.id !== id)],
     }));
     setCurrentQuoteId(id);
-    notify(
-      workspace.ownerId
-        ? "Orçamento adicionado. Salvando na sua conta…"
-        : "Orçamento salvo neste navegador!",
-    );
+    notify("Orçamento adicionado. Salvando na sua conta…");
   }
   function openQuote(quote, duplicate = false) {
+    if (!requireAccount()) return;
     setQuoteItems((quote.items || []).map((item) => ({ ...item })));
     setEditingIndex(-1);
     setCurrentQuoteId(duplicate ? "" : quote.id);
@@ -262,6 +333,7 @@ export default function useStudio(workspace) {
     );
   }
   function deleteQuote(id) {
+    if (!requireAccount()) return;
     if (window.confirm("Excluir este orçamento?"))
       setSettings((previous) => ({
         ...previous,
@@ -323,6 +395,7 @@ export default function useStudio(workspace) {
     }
   }
   async function importBackup(file) {
+    if (!requireAccount()) return;
     if (!file) return;
     try {
       const data = validateBackup(JSON.parse(await file.text()));
@@ -339,6 +412,7 @@ export default function useStudio(workspace) {
     }
   }
   function exportBackup() {
+    if (!requireAccount()) return;
     download(
       JSON.stringify(settings, null, 2),
       "3d-price-backup.json",
@@ -347,6 +421,7 @@ export default function useStudio(workspace) {
     notify("Backup exportado!");
   }
   function exportCsv() {
+    if (!requireAccount()) return;
     download(
       csvFor(settings.quotes),
       "3d-price-orcamentos.csv",
@@ -357,7 +432,9 @@ export default function useStudio(workspace) {
   function resetSettings() {
     if (
       !window.confirm(
-        "Restaurar filamentos, impressoras e custos padrão? Os orçamentos salvos serão mantidos.",
+        canSave
+          ? "Restaurar filamentos, impressoras e custos padrão? Os orçamentos salvos serão mantidos."
+          : "Restaurar os valores padrão dos ajustes desta aba?",
       )
     )
       return;
@@ -370,6 +447,8 @@ export default function useStudio(workspace) {
   }
   return {
     workspace,
+    canSave,
+    requireAccount,
     settings,
     setSettings,
     newFields,
@@ -378,9 +457,12 @@ export default function useStudio(workspace) {
     draft,
     result,
     fieldProps,
+    presetProps,
+    setPrinterPowerVariant,
+    restorePrinterPower,
     settingProps,
     page,
-    setPage,
+    setPage: navigate,
     toast,
     notify,
     quoteItems,

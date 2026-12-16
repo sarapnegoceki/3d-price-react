@@ -1,13 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  defaults,
-  readSettings,
-  STORAGE_KEY,
-  validateBackup,
-} from "./model.js";
+import { defaults, readSettings } from "./model.js";
 import { createWorkspaceQueue, workspaceRequest } from "./workspace-api.js";
 
-function guestSettings() {
+// Keep old browser data available for an explicit import after signing in.
+// Public calculations never read or write browser storage.
+function legacyGuestSettings() {
   try {
     return readSettings(window.localStorage);
   } catch {
@@ -18,21 +15,25 @@ function guestSettings() {
 export default function useWorkspace(auth) {
   const ownerId = auth.user?.id || null;
   const [settings, setSettings] = useState(defaults);
-  const [status, setStatus] = useState("loading");
+  const [status, setStatus] = useState(ownerId ? "loading" : "temporary");
   const [error, setError] = useState(null);
-  const [loaded, setLoaded] = useState(false);
+  const [loaded, setLoaded] = useState(!ownerId);
   const [generation, setGeneration] = useState(0);
   const [hasGuestData, setHasGuestData] = useState(false);
   const queue = useRef(null);
   const initialized = useRef(-1);
-  const guestSaved = useRef("");
   const currentSettings = useRef(settings);
   const currentAuth = useRef(auth);
   currentSettings.current = settings;
   currentAuth.current = auth;
 
   useEffect(() => {
-    if (auth.status === "loading" || initialized.current === generation) return;
+    if (
+      !ownerId ||
+      auth.status === "loading" ||
+      initialized.current === generation
+    )
+      return;
     const controller = new AbortController();
     queue.current?.dispose();
     queue.current = null;
@@ -41,32 +42,29 @@ export default function useWorkspace(auth) {
     setError(null);
     async function load() {
       try {
-        let data;
-        if (ownerId) {
-          data = await workspaceRequest({ ownerId, signal: controller.signal });
-          if (controller.signal.aborted) return;
-          queue.current = createWorkspaceQueue({
-            settings: data.settings,
-            version: data.version,
-            put: (settings, version) =>
-              workspaceRequest({
-                ownerId,
-                csrfToken: currentAuth.current.csrfToken,
-                method: "PUT",
-                body: JSON.stringify({ settings, version }),
-              }),
-            onStatus: (state, failure) => {
-              setStatus(state);
-              setError(failure || null);
-            },
-          });
-          setHasGuestData(
-            JSON.stringify(guestSettings()) !== JSON.stringify(defaults()),
-          );
-        } else {
-          data = { settings: guestSettings() };
-          guestSaved.current = JSON.stringify(data.settings);
-        }
+        const data = await workspaceRequest({
+          ownerId,
+          signal: controller.signal,
+        });
+        if (controller.signal.aborted) return;
+        queue.current = createWorkspaceQueue({
+          settings: data.settings,
+          version: data.version,
+          put: (settings, version) =>
+            workspaceRequest({
+              ownerId,
+              csrfToken: currentAuth.current.csrfToken,
+              method: "PUT",
+              body: JSON.stringify({ settings, version }),
+            }),
+          onStatus: (state, failure) => {
+            setStatus(state);
+            setError(failure || null);
+          },
+        });
+        setHasGuestData(
+          JSON.stringify(legacyGuestSettings()) !== JSON.stringify(defaults()),
+        );
         initialized.current = generation;
         setSettings(data.settings);
         setLoaded(true);
@@ -84,37 +82,18 @@ export default function useWorkspace(auth) {
   useEffect(() => () => queue.current?.dispose(), []);
 
   const flush = useCallback(async () => {
-    if (!loaded) return false;
-    if (ownerId) {
-      if (!queue.current) return false;
-      queue.current.update(currentSettings.current);
-      try {
-        await queue.current.flush();
-        return true;
-      } catch {
-        return false;
-      }
-    }
+    if (!ownerId || !loaded || !queue.current) return false;
+    queue.current.update(currentSettings.current);
     try {
-      const serialized = JSON.stringify(currentSettings.current);
-      window.localStorage.setItem(STORAGE_KEY, serialized);
-      guestSaved.current = serialized;
-      setStatus("saved");
-      setError(null);
+      await queue.current.flush();
       return true;
-    } catch (failure) {
-      setStatus("error");
-      setError(failure);
+    } catch {
       return false;
     }
   }, [ownerId, loaded]);
 
   useEffect(() => {
-    if (!loaded) return;
-    if (!ownerId) {
-      if (JSON.stringify(settings) !== guestSaved.current) flush();
-      return;
-    }
+    if (!ownerId || !loaded) return;
     queue.current?.update(settings);
     const timer = setTimeout(() => {
       flush();
@@ -122,27 +101,7 @@ export default function useWorkspace(auth) {
     return () => clearTimeout(timer);
   }, [settings, ownerId, loaded, flush]);
 
-  useEffect(() => {
-    if (ownerId || !loaded) return;
-    const changed = (event) => {
-      if (event.key !== STORAGE_KEY || !event.newValue) return;
-      try {
-        const data = validateBackup(JSON.parse(event.newValue));
-        guestSaved.current = JSON.stringify(data);
-        setSettings(data);
-      } catch {
-        /* Invalid changes must not replace valid data. */
-      }
-    };
-    window.addEventListener("storage", changed);
-    return () => window.removeEventListener("storage", changed);
-  }, [ownerId, loaded]);
-
-  const dirty =
-    loaded &&
-    (ownerId
-      ? Boolean(queue.current?.dirty)
-      : JSON.stringify(settings) !== guestSaved.current);
+  const dirty = Boolean(ownerId && loaded && queue.current?.dirty);
   useEffect(() => {
     if (!dirty) return;
     const warn = (event) => {
@@ -154,6 +113,7 @@ export default function useWorkspace(auth) {
   }, [dirty]);
 
   async function reload() {
+    if (!ownerId) return;
     if (
       dirty &&
       !window.confirm(
@@ -169,11 +129,11 @@ export default function useWorkspace(auth) {
       !ownerId ||
       !loaded ||
       !window.confirm(
-        "Substituir os dados desta conta pelos dados do modo visitante deste navegador?",
+        "Substituir os dados desta conta pelos dados antigos salvos neste navegador?",
       )
     )
       return;
-    setSettings(guestSettings());
+    setSettings(legacyGuestSettings());
     setHasGuestData(false);
   }
   return {
