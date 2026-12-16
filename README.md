@@ -121,11 +121,11 @@ O workflow existente continua publicando somente o frontend no **GitHub Pages**,
 
 Os estilos próprios usam Sass na sintaxe SCSS. O Vite compila os módulos com `sass-embedded` e minifica o CSS de produção com Lightning CSS. Não é necessário executar um compilador separado: `npm run dev` acompanha as alterações e `npm run build` gera o CSS final.
 
-- `styles.scss` carrega os módulos com `@use`, uma única vez.
-- `styles/_tokens.scss` centraliza cores e espaçamentos; as variáveis Sass são resolvidas na compilação.
-- `styles/_mixins.scss` e `styles/_responsive.scss` reúnem os breakpoints e as adaptações de tela.
+- `src/styles/index.scss` carrega os módulos com `@use`, uma única vez.
+- `src/styles/_tokens.scss` centraliza cores e espaçamentos; as variáveis Sass são resolvidas na compilação.
+- `src/styles/_mixins.scss` e `src/styles/_responsive.scss` reúnem os breakpoints e as adaptações de tela.
 - Os demais módulos separam estilos básicos, estrutura, componentes compartilhados, calculadora, configurações, histórico e acessibilidade.
-- `styles/tailwind.css` mantém o tema e os utilitários Tailwind em uma entrada independente, importada antes do SCSS em `main.jsx`. A ordem das camadas continua `theme, base, components, utilities`.
+- `src/styles/tailwind.css` mantém o tema e os utilitários Tailwind em uma entrada independente, importada antes do SCSS em `src/main.jsx`. A ordem das camadas continua `theme, base, components, utilities`.
 
 O Tailwind v4 [não foi projetado para ser processado com Sass](https://tailwindcss.com/docs/compatibility#sass-less-and-stylus). Por isso, os módulos SCSS usam declarações próprias, sem `@apply` ou imports do Tailwind. Para alterar o visual, edite os arquivos fonte; `dist/` é gerado automaticamente. Sass organiza a manutenção, enquanto a remoção de regras redundantes e a minificação reduzem o CSS enviado ao navegador.
 
@@ -148,27 +148,26 @@ Os dois sites GitHub Pages usam o mesmo domínio `sarapnegoceki.github.io`. Esta
 
 Importações inválidas são rejeitadas antes de substituir os dados. Taxas adicionais que tornam a venda matematicamente inviável impedem salvar um preço inválido. As taxas de marketplace continuam sendo referências editáveis da v5.1, sem atualização comercial nesta migração.
 
-## Organização
+## Organização — MVVM
 
-| Arquivo                                   | Responsabilidade                                             |
-| ----------------------------------------- | ------------------------------------------------------------ |
-| `App.jsx`                                 | Navegação e estrutura da aplicação                           |
-| `AccountMenu.jsx`, `useAuth.js`           | Login, conta e saída no frontend                             |
-| `useWorkspace.js`, `workspace-api.js`     | Carregamento e salvamento por conta, com fila e versões      |
-| `WorkspaceNotice.jsx`                     | Estado do salvamento, recuperação e importação do visitante  |
-| `server/`                                 | API Node.js, autenticação Google, usuários e sessões SQLite  |
-| `.env.example`                            | Configuração de referência sem credenciais                   |
-| `Calculator.jsx`                          | Campos, resultado e lista de itens                           |
-| `PrinterPicker.jsx`, `printer-catalog.js` | Seleção pública de impressoras e especificações oficiais     |
-| `Settings.jsx`, `History.jsx`             | Configurações e histórico sob demanda                        |
-| `useStudio.js`                            | Estado React, persistência e ações do usuário                |
-| `model.js`                                | Cálculos e validação de backup, sem dependência da interface |
-| `documents.js`                            | Documento para impressão/PDF, carregado sob demanda          |
-| `styles.scss`, `styles/_*.scss`           | Identidade visual modular em Sass                            |
-| `styles/tailwind.css`                     | Tema e utilitários Tailwind compilados separadamente         |
-| `model.test.js`, `legacy-fixtures.json`   | Regressão e compatibilidade com a v5.1                       |
+O frontend segue **Model–View–ViewModel (MVVM)**. As Views recebem dados e comandos por `viewModel`; os ViewModels mantêm estado e coordenam as ações. Os Models concentram as regras e os dados, enquanto os serviços cuidam de HTTP e recursos do navegador. A API Express permanece em `server/`.
 
-Os módulos React ficam na raiz deste projeto pequeno, os módulos Sass em `styles/` e o backend em `server/`; os arquivos de build, banco, segredos e dependências não entram no Git.
+| Camada ou pasta                                   | Responsabilidade                                                                 |
+| ------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `src/views/`                                      | Componentes JSX de apresentação, sem acesso direto a Models ou serviços          |
+| `src/viewmodels/`                                 | Estado React, bindings de formulário, comandos e dados preparados para cada tela |
+| `src/models/`                                     | Catálogo, construção de orçamentos e fila de gravação independente da interface  |
+| `shared/`                                         | Regras de cálculo, totais, padrões e validação compartilhada de conteúdo         |
+| `src/services/`                                   | API de autenticação, repositório de conteúdo, arquivos, clipboard e PDF          |
+| `src/app/`                                        | Conexão entre a View principal e seu ViewModel, com isolamento por conta         |
+| `src/assets/`, `src/styles/`                      | Imagens e estilos                                                                |
+| `server/auth/`, `server/workspace/`               | Autenticação e rotas de conteúdo                                                 |
+| `server/config.js`, `server/storage.js`           | Ambiente e persistência SQLite                                                   |
+| `tests/client/`, `tests/domain/`, `tests/server/` | Testes de ViewModels, Views, limites MVVM, regras e API                          |
+| `tests/fixtures/`                                 | Resultados de referência da v5.1                                                 |
+| `public/`, `docs/`                                | Arquivos estáticos e documentação                                                |
+
+O mapa completo, os contratos entre camadas e o guia de onde fazer cada alteração estão em [docs/architecture.md](docs/architecture.md). Build, banco, segredos e dependências não entram no Git.
 
 ## Validação e publicação
 

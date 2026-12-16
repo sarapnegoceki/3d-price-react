@@ -42,8 +42,8 @@ O desgaste por hora continua definido pelo usuário. Não há depreciação, tar
 
 ## Integração e manutenção
 
-- `printer-catalog.js` guarda os fatos, tipos de potência, fontes e data de consulta. O catálogo acompanha o build estático; abrir a calculadora não consulta APIs das marcas nem cria registros no banco.
-- `PrinterPicker.jsx` mostra os modelos agrupados por marca, o valor usado no cálculo e os links oficiais. As especificações ficam em um painel expansível.
+- `src/models/printerCatalog.js` guarda os fatos, tipos de potência, fontes e data de consulta. O catálogo acompanha o build estático; abrir a calculadora não consulta APIs das marcas nem cria registros no banco.
+- `src/views/PrinterPickerView.jsx` recebe os grupos por marca, a indicação de potência, as especificações e os comandos preparados por `src/viewmodels/createPrinterPickerViewModel.js`. As especificações ficam em um painel expansível.
 - Selecionar um modelo adiciona apenas esse perfil ao estado atual. Sem login, ele é temporário. Com login, segue o salvamento automático da conta, incluindo ajustes de consumo e a referência ao modelo.
 - Cadastros e backups existentes mantêm seus valores. Voltar a selecionar um modelo já usado não sobrescreve sua personalização; **Restaurar referência do fabricante** faz a restauração explicitamente.
 - Dados adicionais do catálogo não mudam a fórmula nem o formato básico dos backups. Perfis incluem `catalogId`, `powerVariant` e `powerBasis` como metadados, preservados no armazenamento por conta.
