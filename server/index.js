@@ -1,6 +1,6 @@
 import { loadConfig } from "./config.js";
 import { createStorage } from "./storage.js";
-import { createGoogleAuth } from "./google.js";
+import { createGoogleAuth } from "./auth/google.js";
 import { createApp } from "./app.js";
 
 const config = loadConfig();

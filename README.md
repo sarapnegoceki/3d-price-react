@@ -2,7 +2,20 @@
 
 **[Acessar o 3D Price React](https://sarapnegoceki.github.io/3d-price-react/)** · [Versão original v5.1](https://github.com/sarapnegoceki/3d-price/releases/tag/v5.1)
 
-Migração da calculadora de impressão 3D para React, Vite, Sass e Tailwind CSS. Preserva a logo, o visual responsivo, os cálculos e os recursos locais da v5.1. O repositório original `3d-price` permanece independente.
+Calculadora gratuita de impressão 3D em React, Vite, Sass e Tailwind CSS. Preserva a logo, o visual responsivo e os cálculos da v5.1. O repositório original `3d-price` permanece independente.
+
+## Acesso gratuito e armazenamento
+
+- **Sem login:** calculadora completa, valores de filamento e impressora ajustáveis, taxas, custos, múltiplas peças, personalização do PDF, impressão/PDF e cópia do resumo. Os ajustes ficam apenas na memória da aba: não há gravação em `localStorage`, `sessionStorage` ou no backend. Recarregar a página descarta os ajustes. A calculadora abre mesmo enquanto a conta está sendo verificada ou se o backend estiver indisponível.
+- **Com Google:** os mesmos recursos gratuitos, mais cadastro de filamentos e impressoras, histórico de orçamentos, configurações persistentes, backup JSON e exportação CSV. Os dados são isolados por conta e as rotas de armazenamento exigem autenticação no servidor.
+
+O login é necessário apenas para guardar e recuperar dados. Não há cobrança de assinatura nem integração com AdSense implementada.
+
+## Impressoras do catálogo público
+
+A calculadora oferece doze modelos de Bambu Lab, Creality, Anycubic, ELEGOO e Flashforge, agrupados por marca e disponíveis também sem login. Cada ficha traz volume de impressão, velocidade máxima, potência nominal/máxima, links oficiais e data de consulta. A A1 mini e a A1 usam inicialmente médias de ensaio em PLA publicadas pela Bambu Lab. Nos demais modelos, a potência nominal aparece como referência explícita, editável, sem ser apresentada como consumo médio. As Flashforge Adventurer 5M, 5M Pro e AD5X distinguem velocidade de impressão e de deslocamento conforme os manuais da marca.
+
+O campo **Potência usada no cálculo** permite informar o consumo medido da impressora. Os modelos com potência nominal diferente por tensão mostram as opções documentadas. Cadastros antigos são preservados; selecionar um modelo já utilizado mantém seus ajustes. As referências completas e os critérios de cálculo estão em [docs/printer-catalog.md](docs/printer-catalog.md).
 
 ## Executar
 
@@ -45,7 +58,7 @@ Para habilitar o login local:
 
 As credenciais ficam exclusivamente no `.env` ou no gerenciador de segredos da hospedagem; não use o prefixo `VITE_`. O `.env` e o banco são ignorados pelo Git. O passo a passo segue a [documentação do Google para OpenID Connect](https://developers.google.com/identity/openid-connect/openid-connect).
 
-Usuários, sessões, configurações e orçamentos ficam em `DATABASE_PATH` (padrão `.data/3d-price.sqlite`). O usuário é identificado pelo `sub` imutável do Google, com ID interno próprio; mudanças de e-mail não criam uma segunda conta. Novas contas recebem `plan=free`, mantido no servidor. O login continua opcional: o modo visitante usa o navegador, e cada conta autenticada usa seu próprio conteúdo no backend. Cobranças de assinatura ainda não foram implementadas.
+Usuários, sessões, configurações e orçamentos ficam em `DATABASE_PATH` (padrão `.data/3d-price.sqlite`). O usuário é identificado pelo `sub` imutável do Google, com ID interno próprio; mudanças de e-mail não criam uma segunda conta. Novas contas recebem `plan=free`, mantido no servidor por compatibilidade. Todos os recursos são gratuitos: visitantes calculam com dados temporários e contas autenticadas podem guardar seu conteúdo no backend.
 
 ## Testar login e conteúdo localmente
 
@@ -54,11 +67,12 @@ Para este teste, Node.js e SQLite são suficientes. O projeto Firebase Spark nã
 1. Com as credenciais e o `SESSION_SECRET` já preenchidos no `.env`, execute `npm run dev`. Esse comando mantém frontend e backend funcionando juntos. Se estiverem abertos em terminais separados, encerre essas instâncias antes de iniciar o comando conjunto.
 2. Em outro terminal, execute `npm run check:local` para conferir a configuração, a API e a conexão do frontend. O diagnóstico não mostra credenciais, cookies ou dados pessoais.
 3. Abra `http://localhost:5173/3d-price-react/`, clique em **Entrar com Google** e conclua o acesso com sua conta. Confira o callback autorizado no Google: `http://localhost:5173/api/auth/google/callback`.
-4. Altere um filamento ou a empresa em **Configurações** e salve um orçamento na calculadora. Aguarde o aviso **Dados da conta salvos no servidor local.**
+4. Altere um filamento ou a empresa em **Configurações** e salve um orçamento na calculadora. Aguarde o aviso **Dados salvos na sua conta.**
 5. Recarregue a página e confira **Orçamentos salvos**. Depois saia, entre novamente com a mesma conta e confirme que o conteúdo voltou. Reiniciar o backend também preserva o conteúdo no SQLite.
-6. Entre com outra conta: ela terá configurações e histórico próprios. Ao sair, você volta aos dados do modo visitante daquele navegador.
+6. Entre com outra conta: ela terá configurações e histórico próprios. Ao sair, você volta a uma calculadora temporária com os valores padrão, sem acesso aos dados da conta anterior.
+7. Sem login, altere o preço do filamento, o consumo da impressora e outros valores. Confira o cálculo e o PDF; não há botões para salvar orçamento, cadastrar impressoras/filamentos ou gerenciar backups. Recarregue e confirme o retorno aos padrões.
 
-As alterações em configurações e no histórico são salvas automaticamente, com um pequeno intervalo entre edições. Campos de cálculo e peças ainda não adicionadas a um orçamento salvo permanecem apenas na aba. O conteúdo da conta não é gravado no `localStorage` do visitante. Dados antigos do navegador só entram na conta ao escolher **Importar dados do modo visitante** e confirmar a substituição, ou ao importar um backup em **Configurações**.
+Nas contas autenticadas, as alterações em configurações e no histórico são salvas automaticamente, com um pequeno intervalo entre edições. Campos de cálculo e peças ainda não adicionadas a um orçamento salvo permanecem apenas na aba. O conteúdo da conta não é gravado no `localStorage` do visitante. Dados antigos do navegador só entram na conta ao escolher **Importar dados antigos deste navegador** e confirmar a substituição, ou ao importar um backup em **Configurações**.
 
 O salvamento exige a conta autenticada, a origem e o token CSRF corretos. Cada alteração informa a versão carregada: se outra aba já salvou uma versão mais nova, o servidor rejeita a gravação em vez de sobrescrevê-la. A interface mantém as alterações pendentes, oferece exportação de backup e pede confirmação antes de recarregar descartando essas alterações. Requisições de uma aba com outra identidade também são rejeitadas. O limite de cada envio é 5 MB, incluindo logo e histórico.
 
@@ -77,7 +91,7 @@ Rotas disponíveis:
 
 As duas rotas de conteúdo exigem `X-Workspace-Owner` igual ao ID da sessão. A gravação também exige `Origin`, `X-CSRF-Token` e um corpo `{ "settings": ..., "version": ... }`. O servidor sempre escolhe a conta pela sessão, nunca por um ID arbitrário enviado pelo cliente.
 
-O campo `plan` é a base para a próxima etapa. Recursos pagos devem ter autorização e controle de assinatura no backend; o login ou um bloqueio visual no React, isoladamente, não protege esses recursos.
+O campo `plan` não bloqueia funcionalidades nem representa uma assinatura. A autorização de leitura e gravação depende da sessão autenticada, validada no backend, além dos controles da interface.
 
 ## Executar o backend em produção
 
@@ -107,53 +121,53 @@ O workflow existente continua publicando somente o frontend no **GitHub Pages**,
 
 Os estilos próprios usam Sass na sintaxe SCSS. O Vite compila os módulos com `sass-embedded` e minifica o CSS de produção com Lightning CSS. Não é necessário executar um compilador separado: `npm run dev` acompanha as alterações e `npm run build` gera o CSS final.
 
-- `styles.scss` carrega os módulos com `@use`, uma única vez.
-- `styles/_tokens.scss` centraliza cores e espaçamentos; as variáveis Sass são resolvidas na compilação.
-- `styles/_mixins.scss` e `styles/_responsive.scss` reúnem os breakpoints e as adaptações de tela.
+- `src/styles/index.scss` carrega os módulos com `@use`, uma única vez.
+- `src/styles/_tokens.scss` centraliza cores e espaçamentos; as variáveis Sass são resolvidas na compilação.
+- `src/styles/_mixins.scss` e `src/styles/_responsive.scss` reúnem os breakpoints e as adaptações de tela.
 - Os demais módulos separam estilos básicos, estrutura, componentes compartilhados, calculadora, configurações, histórico e acessibilidade.
-- `styles/tailwind.css` mantém o tema e os utilitários Tailwind em uma entrada independente, importada antes do SCSS em `main.jsx`. A ordem das camadas continua `theme, base, components, utilities`.
+- `src/styles/tailwind.css` mantém o tema e os utilitários Tailwind em uma entrada independente, importada antes do SCSS em `src/main.jsx`. A ordem das camadas continua `theme, base, components, utilities`.
 
 O Tailwind v4 [não foi projetado para ser processado com Sass](https://tailwindcss.com/docs/compatibility#sass-less-and-stylus). Por isso, os módulos SCSS usam declarações próprias, sem `@apply` ou imports do Tailwind. Para alterar o visual, edite os arquivos fonte; `dist/` é gerado automaticamente. Sass organiza a manutenção, enquanto a remoção de regras redundantes e a minificação reduzem o CSS enviado ao navegador.
 
-## Recursos preservados
+## Recursos
 
 - Cálculos por quantidade, tempo HH:MM, filamento, perdas, energia, desgaste, mão de obra, acabamento, embalagem, extras e markup.
 - Venda direta e taxas editáveis de Mercado Livre e Shopee.
-- Filamentos e impressoras: adicionar, editar, excluir e configurar desgaste individual.
+- Com login: filamentos e impressoras com cadastro, edição, exclusão e desgaste individual. Sem login: valores ajustáveis para o cálculo atual.
 - Orçamentos com múltiplos itens, edição e remoção de itens, cliente, desconto, prazo e observações.
-- Salvar, abrir, atualizar, duplicar e excluir orçamentos; exportar CSV e copiar resumo.
+- Com login: salvar, abrir, atualizar, duplicar e excluir orçamentos; exportar CSV. Copiar resumo está disponível para todos.
 - Logo própria no orçamento, contatos da empresa e validade.
 - Prévia do orçamento com **Imprimir / salvar PDF**, usando a impressão do navegador.
-- Backup JSON, importação e restauração dos padrões, mantendo o histórico.
+- Com login: backup JSON e importação. Restauração dos padrões disponível para todos, mantendo o histórico da conta quando houver.
 
 ## Dados e compatibilidade
 
-Mantém o formato dos backups e as chaves `3dprice.v2` e `3dprice.v1` da versão anterior. Para levar dados de outro navegador ou dispositivo, exporte o backup na versão original e importe em **Configurações** na versão React.
+Mantém o formato dos backups e reconhece as chaves antigas `3dprice.v2` e `3dprice.v1` apenas para importação explícita após o login. Para levar dados de outro navegador ou dispositivo, exporte o backup na versão original, entre com Google e importe em **Configurações** na versão React.
 
-Os dois sites GitHub Pages usam o mesmo domínio `sarapnegoceki.github.io`. No modo visitante, compartilham o armazenamento local por compatibilidade; mudanças podem aparecer nas duas versões. Ao entrar, o conteúdo vem exclusivamente da conta no backend. Use a importação explícita do modo visitante ou o backup JSON para transferir dados antigos. No teste local, o banco permanece no computador que executa Node.js; seu conteúdo só estará acessível online quando esse backend for hospedado.
+Os dois sites GitHub Pages usam o mesmo domínio `sarapnegoceki.github.io`. Esta versão não lê nem altera o armazenamento antigo durante o uso público, preservando os dados da versão original. Ao entrar, o conteúdo vem exclusivamente da conta no backend; dados locais antigos podem ser importados com confirmação. No teste local, o banco permanece no computador que executa Node.js; seu conteúdo só estará acessível online quando esse backend for hospedado.
 
 Importações inválidas são rejeitadas antes de substituir os dados. Taxas adicionais que tornam a venda matematicamente inviável impedem salvar um preço inválido. As taxas de marketplace continuam sendo referências editáveis da v5.1, sem atualização comercial nesta migração.
 
-## Organização
+## Organização — MVVM
 
-| Arquivo                                 | Responsabilidade                                             |
-| --------------------------------------- | ------------------------------------------------------------ |
-| `App.jsx`                               | Navegação e estrutura da aplicação                           |
-| `AccountMenu.jsx`, `useAuth.js`         | Login, conta e saída no frontend                             |
-| `useWorkspace.js`, `workspace-api.js`   | Carregamento e salvamento por conta, com fila e versões      |
-| `WorkspaceNotice.jsx`                   | Estado do salvamento, recuperação e importação do visitante  |
-| `server/`                               | API Node.js, autenticação Google, usuários e sessões SQLite  |
-| `.env.example`                          | Configuração de referência sem credenciais                   |
-| `Calculator.jsx`                        | Campos, resultado e lista de itens                           |
-| `Settings.jsx`, `History.jsx`           | Configurações e histórico sob demanda                        |
-| `useStudio.js`                          | Estado React, persistência e ações do usuário                |
-| `model.js`                              | Cálculos e validação de backup, sem dependência da interface |
-| `documents.js`                          | Documento para impressão/PDF, carregado sob demanda          |
-| `styles.scss`, `styles/_*.scss`         | Identidade visual modular em Sass                            |
-| `styles/tailwind.css`                   | Tema e utilitários Tailwind compilados separadamente         |
-| `model.test.js`, `legacy-fixtures.json` | Regressão e compatibilidade com a v5.1                       |
+O frontend segue **Model–View–ViewModel (MVVM)**. As Views recebem dados e comandos por `viewModel`; os ViewModels mantêm estado e coordenam as ações. Os Models concentram as regras e os dados, enquanto os serviços cuidam de HTTP e recursos do navegador. A API Express permanece em `server/`.
 
-Os módulos React ficam na raiz deste projeto pequeno, os módulos Sass em `styles/` e o backend em `server/`; os arquivos de build, banco, segredos e dependências não entram no Git.
+| Camada ou pasta                                   | Responsabilidade                                                                 |
+| ------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `src/views/`                                      | Componentes JSX de apresentação, sem acesso direto a Models ou serviços          |
+| `src/viewmodels/`                                 | Estado React, bindings de formulário, comandos e dados preparados para cada tela |
+| `src/models/`                                     | Catálogo, construção de orçamentos e fila de gravação independente da interface  |
+| `shared/`                                         | Regras de cálculo, totais, padrões e validação compartilhada de conteúdo         |
+| `src/services/`                                   | API de autenticação, repositório de conteúdo, arquivos, clipboard e PDF          |
+| `src/app/`                                        | Conexão entre a View principal e seu ViewModel, com isolamento por conta         |
+| `src/assets/`, `src/styles/`                      | Imagens e estilos                                                                |
+| `server/auth/`, `server/workspace/`               | Autenticação e rotas de conteúdo                                                 |
+| `server/config.js`, `server/storage.js`           | Ambiente e persistência SQLite                                                   |
+| `tests/client/`, `tests/domain/`, `tests/server/` | Testes de ViewModels, Views, limites MVVM, regras e API                          |
+| `tests/fixtures/`                                 | Resultados de referência da v5.1                                                 |
+| `public/`, `docs/`                                | Arquivos estáticos e documentação                                                |
+
+O mapa completo, os contratos entre camadas e o guia de onde fazer cada alteração estão em [docs/architecture.md](docs/architecture.md). Build, banco, segredos e dependências não entram no Git.
 
 ## Validação e publicação
 
@@ -161,7 +175,7 @@ Os testes incluem 33 cenários de cálculo gerados a partir do código original 
 
 Os testes de autenticação verificam login, troca do ID da sessão, rejeição de `state` alterado ou expirado, proteção CSRF, logout, persistência e limite de tentativas. A verificação de ID tokens é testada com assinaturas RSA reais, incluindo assinatura inválida, expiração, emissor, audiência, `nonce` e e-mail não verificado. As trocas HTTP com o Google são simuladas; o teste com uma conta real depende das credenciais configuradas no console.
 
-Os testes de conteúdo verificam isolamento entre usuários, persistência após reiniciar o banco, rejeição de payloads inválidos e conflitos de versão. No frontend, os testes usam React em Strict Mode com um navegador simulado para conferir troca de conta, respostas atrasadas, falha e repetição do salvamento, proteção de alterações pendentes e importação explícita dos dados do visitante.
+Os testes de conteúdo verificam isolamento entre usuários, persistência após reiniciar o banco, rejeição de payloads inválidos e conflitos de versão. No frontend, os testes usam React em Strict Mode com um navegador simulado para conferir acesso público durante indisponibilidade da autenticação, ajustes temporários sem acesso a armazenamento ou API de conteúdo, bloqueio das ações de armazenamento para visitantes, troca de conta, respostas atrasadas, falha e repetição do salvamento, proteção de alterações pendentes e importação explícita dos dados antigos.
 
 A configuração segue as documentações oficiais do [Tailwind com Vite](https://tailwindcss.com/docs/installation/using-vite) e do [Vite no GitHub Pages](https://vite.dev/guide/static-deploy.html#github-pages).
 
