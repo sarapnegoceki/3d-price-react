@@ -17,8 +17,8 @@ export function registerAuthRoutes(app, { config, storage, google, security }) {
     url.searchParams.set("auth_error", code);
     return response.redirect(303, url.href);
   };
-  app.get("/api/auth/session", (request, response) => {
-    const user = currentUser(request);
+  app.get("/api/auth/session", async (request, response) => {
+    const user = await currentUser(request);
     response.json({
       user,
       csrfToken: user ? request.session.csrfToken : null,
@@ -82,7 +82,7 @@ export function registerAuthRoutes(app, { config, storage, google, security }) {
       } catch {
         return loginError(response, "failed");
       }
-      const user = storage.upsertUser(profile);
+      const user = await storage.upsertUser(profile);
       await regenerate(request);
       request.session.userId = user.id;
       request.session.csrfToken = randomToken();
@@ -92,8 +92,8 @@ export function registerAuthRoutes(app, { config, storage, google, security }) {
     },
   );
   // Future paid endpoints must check a server-side entitlement after this identity check.
-  app.get("/api/account", (request, response) => {
-    const user = currentUser(request);
+  app.get("/api/account", async (request, response) => {
+    const user = await currentUser(request);
     if (!user)
       return response.status(401).json({ error: "AUTHENTICATION_REQUIRED" });
     response.json({ user });

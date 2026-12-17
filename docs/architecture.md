@@ -47,7 +47,7 @@ shared/
   calculator.js                       Cálculo, taxas e tratamento dos campos
   quotes.js                           Totais, desconto e serialização CSV
   workspace.js                        Padrões e validação de backups
-server/                               API, configuração, autenticação e SQLite
+server/                               API, autenticação, PostgreSQL em produção e SQLite local
 tests/
   client/                             Views, ViewModels, serviços e limites MVVM
   domain/                             Regras, compatibilidade e catálogo
@@ -68,7 +68,7 @@ flowchart LR
     Services --> Model
     Services -->|HTTP /api| API[API Express]
     API --> Shared[Validação em shared]
-    API --> SQLite[(SQLite)]
+    API --> Database[(PostgreSQL ou SQLite)]
 ```
 
 As setas entre View e ViewModel representam a troca de dados e eventos. A importação do ViewModel acontece na composição em `src/app/App.jsx`; a View recebe seu contrato por propriedade.
@@ -122,7 +122,7 @@ Os serviços reais são os padrões da aplicação. Os testes podem passar imple
 | Estado ou comando de uma tela          | O ViewModel correspondente em `src/viewmodels/`            |
 | Sessão e salvamento no frontend        | ViewModels de autenticação/workspace e `src/services/`     |
 | Rotas e autorização no servidor        | `server/auth/` e `server/workspace/`                       |
-| Consultas e estrutura do banco         | `server/storage.js`                                        |
+| Consultas e estrutura do banco         | `server/postgres-storage.js` e `server/storage.js`         |
 | Aparência e responsividade             | `src/styles/`                                              |
 
 ## Validação e execução
@@ -132,3 +132,7 @@ Os comandos continuam na raiz: `npm run dev`, `npm test`, `npm run build` e `npm
 `npm test` inclui `tests/client/mvvm-boundaries.test.js`, que verifica os limites de importação entre as camadas. Também verifica ViewModels com serviços substituídos, decisões de recuperação e logout, visitantes sem armazenamento, persistência de rascunhos, catálogo, edição e duplicação de orçamentos e PDF. Os testes de domínio e API continuam cobrindo paridade com a v5.1, validação, autenticação e isolamento de contas.
 
 O build verifica os imports, assets e estilos. O Tailwind procura classes em todos os componentes JSX de `src/`; configurações, histórico e o documento de impressão continuam sendo carregados sob demanda.
+
+## Infraestrutura
+
+O frontend MVVM mantém seus contratos de API. No servidor, as rotas aguardam o armazenamento assíncrono: PostgreSQL/Neon em produção e SQLite no desenvolvimento sem DATABASE_URL. As sessões também ficam no banco. O guia de publicação, variáveis de ambiente e GitHub Actions está em [deployment.md](deployment.md).
